@@ -57,3 +57,4 @@ The music button plays short clips of tracks from [Pixabay Music](https://pixaba
 
 - Long journeys add travel days to the plan, and booking dates follow the day each leg is taken.
 - Famous food: a show/hide line in each day of the plan, and an "Eat along the way" pop-up from the journey card, with well-known shop names (from travel guides and review sites; check they are open) and Wikimedia Commons photos.
+- Route map shows estimated km on each leg and in total; food photo credits are on credits.html.
