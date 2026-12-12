@@ -54,3 +54,5 @@ The music button plays short clips of tracks from [Pixabay Music](https://pixaba
 - Choosing another start city rewrites the route, day plan and booking legs. Those times are estimates; only the Jaipur trains and seats were checked.
 
 - Other start cities show named trains where one was found on booking and timetable sites (12 Dec 2026); the rest show estimates. Confirm on IRCTC.
+
+- Long journeys add travel days to the plan, and booking dates follow the day each leg is taken.
