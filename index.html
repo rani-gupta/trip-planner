@@ -4407,7 +4407,12 @@ localize();
     if(st){const b=document.querySelector('[data-st="'+st+'"]');if(b){b.click();did.push(L("Showing "+st,(HI[st]||st)+" दिखा रहे हैं"));}}
     if(trip){state.trip=trip.id;if(!trip.variants.some(v=>v.mode===state.mode))state.mode=trip.variants[0].mode;render();did.push(L("Trip: "+trip.name,"यात्रा: "+(HI[trip.name]||trip.name)));}
 
-    const m=t.match(/(\d+|[a-z]+|[ऀ-ॿ]+)\s+(?:of us|people|persons?|members?|adults|travellers|लोग|सदस्य|जन)/)||t.match(/(?:we are|हम)\s+(\d+|[a-z]+|[ऀ-ॿ]+)/);
+    // who is going: couple, friends or family
+    const WHO={couple:["couple","couples","कपल","जोड़ा"],friends:["friend","friends","दोस्त","दोस्तों","फ्रेंड्स"],family:["family","families","परिवार","फैमिली","फ़ैमिली"]};
+    const who=Object.keys(WHO).find(k=>WHO[k].some(w=>has(t,w)));
+    if(who){const b=document.querySelector('[data-g="'+who+'"]');if(b){b.click();did.push(L("For "+({couple:"a couple",friends:"friends",family:"family"})[who],({couple:"कपल",friends:"दोस्त",family:"परिवार"})[who]+" के लिए"));}}
+
+    const m=t.match(/(\d+|[a-z]+|[ऀ-ॿ]+)\s+(?:friends|दोस्त|family members|of us|people|persons?|members?|adults|travellers|लोग|सदस्य|जन)/)||t.match(/(?:we are|family of|group of|हम)\s+(\d+|[a-z]+|[ऀ-ॿ]+)/);
     const n=m&&(+m[1]||NUM[m[1]]);
     if(n&&n>1&&n<=12){const g=GROUP[state.group];if(n<g.min||n>g.max)state.group=n===2?"couple":n>=GROUP.family.min&&n<=GROUP.family.max?"family":"friends";state.people=n;render();did.push(L(n+" people",n+" लोग"));}
 
@@ -4451,6 +4456,39 @@ localize();
     rec.onend=()=>{if(!got)box.hidden=true;done();};
     try{rec.start();btn.classList.add("on");show(L("Listening…","सुन रहे हैं…"),tryThis());}catch(e){done();}
   };
+})();
+
+/* ---------- connecting flights: say where planes are changed, and offer each half to book ---------- */
+(()=>{
+  const L=(en,hi)=>state.lang==="hi"?hi:en;
+  const css=document.createElement("style");css.textContent=".via{margin:10px 0 2px;border:1.5px dashed #F3C3C9;border-radius:14px;padding:10px 12px;background:#FFF7F1}.via>b{display:block;font-size:14px;color:#6E1239}.via .part{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}.via .part span{flex:1 0 100%;font-size:13.5px;font-weight:800}.via a{font:800 12.5px var(--body);text-decoration:none;color:#6E1239;border:1.5px solid #6E1239;border-radius:99px;padding:3px 12px}.via a:hover{background:#6E1239;color:#FFF4ED}.via small{display:block;margin-top:9px;color:#7A5566;font-size:12px}";
+  document.head.appendChild(css);
+  const orig=el=>{const n=el&&el.firstChild;return ((n&&ORIG.get(n))||(el&&el.textContent)||"").trim();};
+  const link=(href,text)=>'<a href="'+href+'" target="_blank" rel="noopener">'+text+'</a>';
+  function part(n,a,b){
+    const nm=c=>state.lang==="hi"&&HI[c]?HI[c]:c;
+    return '<div class="part"><span>'+n+". "+L(a+" to "+b,nm(a)+" से "+nm(b))+'</span>'+
+      link("https://tickets.paytm.com/flights",L("Flight","फ्लाइट"))+link("https://www.irctc.co.in/nget/train-search",L("Train","ट्रेन"))+link("https://www.redbus.in/",L("Bus","बस"))+
+      link("https://www.google.com/maps/dir/?api=1&travelmode=driving&origin="+encodeURIComponent(a)+"&destination="+encodeURIComponent(b),L("By road","सड़क से"))+'</div>';
+  }
+  function mark(){
+    document.querySelectorAll("#legs .via").forEach(x=>x.remove());
+    document.querySelectorAll("#legs .leg").forEach(leg=>{
+      const name=leg.querySelector(".meta b"),h=leg.querySelector("h4");if(!name||!h)return;
+      if(!name.dataset.via){const m=orig(name).match(/^Flight via (Delhi(?: or Mumbai)?)$/);if(!m)return;name.dataset.via=m[1];}
+      const hub=name.dataset.via;
+      name.textContent=L("Change planes in "+hub+" (no direct flight)",(hub==="Delhi"?"दिल्ली":"दिल्ली या मुंबई")+" में विमान बदलें (सीधी उड़ान नहीं)");
+      const ends=(h.dataset.ends||(h.dataset.ends=orig(h))).split("→").map(x=>x.trim());
+      if(ends.length!==2||ends.includes("Delhi"))return;
+      const box=document.createElement("div");box.className="via";
+      box.innerHTML='<b>'+L("Or book it in two parts through Delhi","या दिल्ली होकर दो हिस्सों में बुक करें")+'</b>'+part(1,ends[0],"Delhi")+part(2,"Delhi",ends[1])+
+        '<small>'+L("These are separate tickets. Keep at least 4 hours between them, more in December fog: if the first part is late, the second will not wait. Delhi's airport and railway stations are far apart.","ये अलग-अलग टिकट हैं। दोनों के बीच कम से कम 4 घंटे रखें, दिसंबर के कोहरे में और ज़्यादा: पहला हिस्सा लेट हुआ तो दूसरा इंतज़ार नहीं करेगा। दिल्ली का हवाई अड्डा और रेलवे स्टेशन दूर-दूर हैं।")+'</small>';
+      (leg.querySelector(".btns")||name.parentElement).insertAdjacentElement("afterend",box);
+    });
+  }
+  const draw=render;render=function(){draw();try{mark();}catch(e){}};
+  new MutationObserver(()=>setTimeout(mark,0)).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+  mark();
 })();
 </script>
 </body>
