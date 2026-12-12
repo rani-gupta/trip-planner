@@ -2742,18 +2742,22 @@ window.__TUNES={
     Vrindavan:[27.58,77.7],Wagah:[31.6,74.57],"White Rann":[23.83,69.65],Delhi:[28.61,77.21],Mumbai:[19.08,72.88],Lucknow:[26.85,80.95],Bengaluru:[12.97,77.59],Chennai:[13.08,80.27],Hyderabad:[17.39,78.49],Kolkata:[22.57,88.36],Pune:[18.52,73.86],Surat:[21.17,72.83],Bhopal:[23.26,77.41],Patna:[25.59,85.14]};
   try{Object.keys(CITY).forEach(c=>{if(!LL[c])LL[c]=[CITY[c][0],CITY[c][1]];});}catch(e){}
   const route=document.getElementById("route");if(!route||!window.L)return;
-  const box=document.createElement("div");box.className="tmap";box.innerHTML='<div class="tmap-h"><b>Route map</b><small>Straight lines between stops, not the road. Tap a pin for its name.</small></div><div id="tmap" role="region" aria-label="Route map"></div>';
+  const box=document.createElement("div");box.className="tmap";box.innerHTML='<div class="tmap-h"><svg class="tm-pin" viewBox="0 0 96 96" aria-hidden="true"><defs><linearGradient id="tmg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8CE6A4"/><stop offset="1" stop-color="#1E9A5C"/></linearGradient><linearGradient id="tmp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF9A5C"/><stop offset="1" stop-color="#D83A20"/></linearGradient></defs><path d="M6 66l42-20 42 20-42 22z" fill="url(#tmg)"/><path d="M6 66v5l42 22 42-22v-5L48 88z" fill="#12713F"/><path d="M24 68l20-8 10 12 18-6" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="5 4"/><g class="hop"><path d="M48 70C30 48 26 40 26 30a22 22 0 0 1 44 0c0 10-4 18-22 40z" fill="url(#tmp)"/><circle cx="48" cy="30" r="9" fill="#fff"/></g><g fill="#A9D8FF"><ellipse cx="17" cy="32" rx="11" ry="6"/><ellipse cx="80" cy="44" rx="10" ry="5"/></g></svg><div class="tm-t"><b>Route map</b><small></small></div><button type="button" class="tm-open" aria-haspopup="dialog">View on map</button></div>';
   route.insertAdjacentElement("afterend",box);
-  const mcss=document.createElement("style");mcss.textContent=`.tmap{margin:12px 0 4px;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}.tmap-h{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;padding:10px 16px}.tmap-h b{font-size:16px}.tmap-h small{color:var(--muted);font-size:13px}#tmap{height:clamp(260px,42vw,380px);z-index:0}.tpin{width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);display:grid;place-items:center;font:800 12px/1 var(--body)}.tpin.home{background:#1c1740}`;document.head.appendChild(mcss);
+  const sheet=document.createElement("dialog");sheet.className="tm-sheet";sheet.setAttribute("aria-label","Route map");
+  sheet.innerHTML='<button type="button" class="tm-shut"></button><div class="tm-tabs"><button type="button" data-v="a"></button><button type="button" data-v="r"></button></div><div class="tm-stage"><div class="tm-anim"></div><div id="tmap" role="region" aria-label="Route map"></div></div><p class="tm-note"></p>';
+  document.body.appendChild(sheet);
+  const mcss=document.createElement("style");mcss.textContent=`.tmap{margin:12px 0 4px;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}.tmap-h{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;padding:10px 16px}.tmap-h b{font-size:16px}.tmap-h small{color:var(--muted);font-size:13px}#tmap{height:min(66vh,560px);z-index:0;border-radius:10px;isolation:isolate}.tm-pin{width:64px;height:64px;flex:none}.tm-pin .hop{animation:tmhop 1.3s ease-in-out infinite alternate}@keyframes tmhop{to{transform:translateY(-6px)}}.tmap-h{align-items:center!important;gap:8px 14px!important}.tm-t{flex:1;min-width:160px}.tm-t b,.tm-t small{display:block}.tm-open,.tm-shut,.tm-tabs button{font:800 14px var(--body);cursor:pointer;border-radius:99px;border:1.5px solid #6E1239;background:#FFFAF6;color:#6E1239;padding:7px 18px}.tm-open,.tm-tabs button[aria-pressed=true]{background:#6E1239;color:#FFF4ED}.tm-sheet{border:0;border-radius:18px;padding:14px;background:#DDF0F4;color:#3A1526;width:min(96vw,900px);max-width:96vw;max-height:96vh}.tm-sheet::backdrop{background:rgba(30,8,20,.72)}.tm-shut{display:block;margin:0 0 8px auto}.tm-tabs{display:flex;gap:8px;margin:0 0 10px}.tm-stage{position:relative;width:min(100%,70vh);margin:0 auto}.tm-anim svg{display:block;width:min(100%,70vh);height:auto;margin:0 auto;border-radius:10px}.tm-note{margin:8px 0 0;font-size:13px}.tm-anim .flow{animation:tmflow 2.4s linear infinite}@keyframes tmflow{to{stroke-dashoffset:-34}}.tm-anim .stroll{animation:tmstroll 7s ease-in-out infinite alternate}@keyframes tmstroll{to{transform:translateX(16px)}}.tm-rolls{position:absolute;inset:0;pointer-events:none;z-index:600}.tm-roll{position:absolute;top:-8px;bottom:-8px;transform:translateX(-50%);border-radius:999px/14px;background:linear-gradient(90deg,#9C7A48,#E8D4A0 28%,#FFF4D2 45%,#D9BF86 70%,#8C6A3C);box-shadow:0 6px 14px rgba(40,20,5,.35)}.tm-tie{position:absolute;left:50%;top:46%;width:76px;height:22px;border-radius:5px;background:linear-gradient(#D6246E,#8A1048)}.tm-tie::before,.tm-tie::after{content:"";position:absolute;top:16px;width:12px;height:34px;background:#B0175A;clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%)}.tm-tie::before{left:24px;transform:rotate(14deg)}.tm-tie::after{left:40px;transform:rotate(-14deg)}@media(prefers-reduced-motion:reduce){.tm-pin .hop,.tm-anim .flow,.tm-anim .stroll{animation:none}}.tpin{width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);display:grid;place-items:center;font:800 12px/1 var(--body)}.tpin.home{background:#1c1740}`;document.head.appendChild(mcss);
   const map=L.map("tmap",{scrollWheelZoom:false,attributionControl:true});
   mcss.textContent+=".leaflet-container .leaflet-control-attribution{font-size:9px;line-height:1.5;padding:0 4px;background:rgba(255,255,255,.55);color:#555}.leaflet-container .leaflet-control-attribution a{color:inherit}";
   map.attributionControl.setPrefix(false); // drops the Leaflet logo; the OpenStreetMap credit must stay
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:15,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
   const layer=L.layerGroup().addTo(map);let lastKey="";
+  let now=[];
   function draw(){
     const names=[...route.querySelectorAll(".stops span")].map(s=>((s.firstChild&&ORIG.get(s.firstChild))||s.textContent).trim());
     const pts=names.map(n=>LL[n]||LL[n.replace(/^.*\s/,"")]).map((p,i)=>p&&{p,n:names[i],i}).filter(Boolean);
-    const key=state.mode+state.lang+pts.map(x=>x.n).join(">")+getComputedStyle(document.documentElement).getPropertyValue("--accent");if(key===lastKey)return;lastKey=key;
+    now=pts;const key=state.mode+state.lang+pts.map(x=>x.n).join(">")+getComputedStyle(document.documentElement).getPropertyValue("--accent");if(key===lastKey)return;lastKey=key;
     layer.clearLayers();box.hidden=pts.length<2;if(box.hidden)return;
     const acc=getComputedStyle(document.documentElement).getPropertyValue("--accent").trim()||"#4B2BB5";
     L.polyline(pts.map(x=>x.p),{color:acc,weight:4,opacity:.85,dashArray:"8 8"}).addTo(layer);
@@ -2776,7 +2780,8 @@ window.__TUNES={
   function kms(pts){
     const done=new Set();legs=[];let total=0;
     pts.slice(1).forEach((x,k)=>{const a=pts[k].p,b=x.p;if(a.join()===b.join())return;const d=dist(a,b),id=[a.join(),b.join()].sort().join("|");total+=d;if(!done.has(id)){done.add(id);legs.push([a,b,d]);}});
-    box.querySelector(".tmap-h small").textContent=state.lang==="hi"?"पूरा सफ़र लगभग "+num(total)+" किमी। दूरियाँ अनुमान हैं। नाम देखने के लिए पिन दबाएँ।":"About "+num(total)+" km in all. Distances are estimates. Tap a pin for its name.";
+    box.querySelector(".tmap-h small").textContent=state.lang==="hi"?"पूरा सफ़र लगभग "+num(total)+" किमी":"About "+num(total)+" km in all";
+    sum=total;
     tag();
   }
   let was=state.lang;new MutationObserver(()=>{if(state.lang!==was){was=state.lang;draw();}}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
@@ -2784,6 +2789,70 @@ window.__TUNES={
   const icon=(t,home)=>L.divIcon({className:"",html:`<div class="tpin${home?" home":""}">${t}</div>`,iconSize:[26,26],iconAnchor:[13,13]});
   const _r=render;render=function(){_r();try{draw();}catch(e){}};
   new ResizeObserver(()=>map.invalidateSize()).observe(document.getElementById("tmap"));
+
+  /* the drawn map: Rajasthan and Gujarat, with land, water and animals at their true positions */
+  let sum=0,view="a",rolling=false,parts=[];
+  const L2=(en,hi)=>state.lang==="hi"?hi:en;
+  const X=lon=>+((lon-68)*73.4).toFixed(1),Y=lat=>+((28.6-lat)*80).toFixed(1);
+  const inside=()=>now.length>1&&now.every(x=>x.p[0]>20.5&&x.p[0]<28.3&&x.p[1]>68&&x.p[1]<76.7);
+  const line=a=>a.map(([la,lo],i)=>(i?"L":"M")+X(lo)+" "+Y(la)).join("");
+  const SEA=[[23.8,67.4],[23.6,68.4],[22.85,69.35],[22.8,69.7],[23.0,70.2],[22.95,70.5],[22.75,70.2],[22.45,69.7],[22.45,69.05],[22.24,68.97],[21.6,69.6],[20.9,70.35],[20.7,70.9],[21.1,72.1],[21.7,72.2],[22.2,72.2],[22.3,72.45],[22.2,72.6],[21.7,72.7],[21.1,72.7],[20.3,72.8],[20.3,67.4]];
+  const RIVERS=[["Luni","लूनी",[[26.45,74.6],[26.3,73.9],[26.0,73.0],[25.6,72.2],[25.2,71.6],[24.7,71.2],[24.4,71.0]],[25.45,71.9]],["Banas","बनास",[[25.15,73.55],[25.4,74.2],[25.6,74.8],[25.9,75.4],[26.05,76.0],[25.95,76.7]],[25.4,74.6]],["Sabarmati","साबरमती",[[24.75,73.3],[24.3,73.1],[23.9,72.9],[23.5,72.75],[23.03,72.58],[22.6,72.45],[22.3,72.45]],[23.45,73.0]],["Narmada","नर्मदा",[[21.65,72.7],[21.75,73.2],[21.84,73.72],[22.0,74.4],[22.1,75.0],[22.2,76.6]],[22.0,74.3]]];
+  const HILLS=[[23.95,72.75],[24.6,72.75],[24.85,73.35],[25.35,73.65],[25.85,74.05],[26.3,74.45],[26.75,75.2],[27.2,75.95],[27.7,76.2]];
+  const CAMELS=[[27.6,72.2],[26.95,70.8],[26.25,71.45],[25.85,70.75],[23.72,70.55]];
+  const WORDS=[["Thar desert","थार रेगिस्तान",27.5,68.6],["Rann of Kutch","कच्छ का रण",24.45,69.3],["Aravalli hills","अरावली",25.8,72.6],["Arabian Sea","अरब सागर",21.25,68.6]];
+  const VEH={train:'<rect x="-7" y="-10" width="14" height="18" rx="5" fill="#4B2AB0"/><rect x="-5" y="-7" width="10" height="6" rx="2" fill="#CDEBFF"/><rect x="-7" y="1" width="14" height="3" fill="#FFC93C"/>',bus:'<rect x="-8" y="-10" width="16" height="17" rx="3" fill="#C2410C"/><rect x="-6" y="-7" width="12" height="6" fill="#FFE9D0"/><circle cx="-4" cy="7" r="2.5" fill="#211A3D"/><circle cx="4" cy="7" r="2.5" fill="#211A3D"/>',car:'<path d="M-10 4v-6l4-6h10l5 6v6z" fill="#B0175A"/><circle cx="-5" cy="5" r="3" fill="#211A3D"/><circle cx="5" cy="5" r="3" fill="#211A3D"/>',flight:'<path d="M0-11l2.5 8 9 5v3l-9-3-1 7 3 2v2l-4.5-1-4.5 1v-2l3-2-1-7-9 3V2l9-5z" fill="#1F5FC9"/>'};
+  function drawn(){
+    const hi=state.lang==="hi",name=n=>hi&&HI[n]?HI[n]:n,used=[];
+    const free=(x,y,w)=>x-w/2>-38&&x+w/2<656&&y>12&&y<640&&used.every(u=>Math.abs(u[0]-x)>(u[2]+w)/2||Math.abs(u[1]-y)>20);
+    const stops=[],seen=new Set();now.forEach(x=>{const k=x.p.join();if(!seen.has(k)){seen.add(k);stops.push(x);used.push([X(x.p[1]),Y(x.p[0]),18]);}});
+    const names=stops.map(x=>{const px=X(x.p[1]),py=Y(x.p[0]),t=name(x.n),w=t.length*8+8;
+      const at=[[px+w/2+10,py],[px,py+24],[px-w/2-10,py],[px,py-22],[px+w/2,py+22],[px-w/2,py-22]].find(a=>free(a[0],a[1],w))||[px,py+24];
+      used.push([at[0],at[1],w]);return '<text x="'+at[0]+'" y="'+(at[1]+5)+'" text-anchor="middle" font-size="15" font-weight="800" fill="#3A1526" stroke="#FFF8EE" stroke-width="3" paint-order="stroke">'+t+'</text>';});
+    const tags=legs.map(([a,b,d])=>{const p=[X(a[1]),Y(a[0])],q=[X(b[1]),Y(b[0])],t=kmText(d);
+      for(const f of [.5,.38,.62,.28,.72])for(const off of [0,-22,22]){const x=p[0]+(q[0]-p[0])*f,y=p[1]+(q[1]-p[1])*f+off;if(free(x,y,78)){used.push([x,y,78]);return '<g transform="translate('+x.toFixed(0)+","+y.toFixed(0)+')"><rect x="-38" y="-11" width="76" height="21" rx="10" fill="#FFD23F" stroke="#3A1526" stroke-width="1.5"/><text y="4" text-anchor="middle" font-size="12.5" font-weight="800" fill="#3A1526">'+t+'</text></g>';}}return "";});
+    const way=line(now.map(x=>x.p));
+    return '<svg viewBox="-40 0 700 650" role="img" aria-label="'+esc(now.map(x=>x.n).join(", "))+'"><rect x="-40" width="700" height="650" fill="#F3E7BF"/>'+
+      '<path d="'+line([[28.6,67.4],[28.6,73.6],[27.4,73.2],[26.4,73],[25.2,72],[24.4,71],[24.4,67.4]])+'Z" fill="#EBCB84"/>'+
+      '<path d="'+line([[24.3,68.9],[24.3,71],[23.95,70.9],[23.85,70.2],[23.9,69.2]])+'Z" fill="#FBFAF6" stroke="#D8D2C4"/><path d="'+line([[23.65,70.95],[23.55,71.7],[23.15,71.35],[23.2,70.8]])+'Z" fill="#FBFAF6" stroke="#D8D2C4"/>'+
+      '<path d="'+line(SEA)+'Z" fill="#8FCBE8"/>'+
+      HILLS.map(([la,lo])=>'<path d="M'+(X(lo)-9)+" "+(Y(la)+6)+'l9-13 9 13z" fill="#B89B6E"/>').join("")+
+      RIVERS.map(([en,h,pts,at])=>'<path d="'+line(pts)+'" fill="none" stroke="#3E97CE" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path class="flow" d="'+line(pts)+'" fill="none" stroke="#DDF2FF" stroke-width="1.4" stroke-dasharray="3 14"/><text x="'+X(at[1])+'" y="'+(Y(at[0])-6)+'" font-size="12" font-style="italic" fill="#1C5F8A">'+L2(en,h)+'</text>').join("")+
+      WORDS.map(([en,h,la,lo])=>'<text x="'+X(lo)+'" y="'+Y(la)+'" font-size="13" fill="#6E5636">'+L2(en,h)+'</text>').join("")+
+      CAMELS.map(([la,lo],i)=>'<g transform="translate('+X(lo)+","+Y(la)+')"><g class="stroll" style="animation-delay:-'+i+'s"><path d="M-14-18q4-10 9-4q5-8 11 0q4 1 5-5l2-9q1-4 7-2l2 3-5 1-2 13q-1 5-6 6l1 15h-2l-3-13h-11l-4 13h-2l2-15q-4-1-4-5l-4 5z" fill="#8A5A24"/></g></g>').join("")+
+      '<path id="tm-way" d="'+way+'" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round"/><path d="'+way+'" fill="none" stroke="#4B2AB0" stroke-width="3.5" stroke-dasharray="9 6" stroke-linejoin="round"/>'+
+      stops.map((x,i)=>'<circle cx="'+X(x.p[1])+'" cy="'+Y(x.p[0])+'" r="8" fill="'+(i?"#A81F5C":"#1c1740")+'" stroke="#fff" stroke-width="3"/>').join("")+names.join("")+tags.join("")+
+      '<g><circle r="15" fill="#fff" stroke="#4B2AB0" stroke-width="3"/>'+(VEH[state.mode]||VEH.train)+'<animateMotion dur="16s" repeatCount="indefinite"><mpath href="#tm-way"/></animateMotion></g></svg>';
+  }
+  const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const anim=sheet.querySelector(".tm-anim"),real=sheet.querySelector("#tmap"),stage=sheet.querySelector(".tm-stage"),tabs=[...sheet.querySelectorAll(".tm-tabs button")],shut=sheet.querySelector(".tm-shut"),openBtn=box.querySelector(".tm-open"),calm=matchMedia("(prefers-reduced-motion:reduce)");
+  function show(v){
+    const can=inside();view=can?v:"r";
+    sheet.querySelector(".tm-tabs").hidden=!can;tabs.forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===view));
+    anim.hidden=view!=="a";real.hidden=view!=="r";
+    anim.innerHTML=view==="a"?drawn():"";
+    sheet.querySelector(".tm-note").textContent=L2("About "+num(sum)+" km in all (estimate).","पूरा सफ़र लगभग "+num(sum)+" किमी (अनुमान)।")+" "+(state.mode==="train"?L2("The moving picture is only an animation. To see where your train really is, use Track your train in the day plan.","चलती तस्वीर सिर्फ़ एनिमेशन है। आपकी ट्रेन कहाँ है, यह देखने के लिए दिन की योजना में अपनी ट्रेन ट्रैक करें दबाएँ।"):L2("The moving picture is only an animation.","चलती तस्वीर सिर्फ़ एनिमेशन है।"));
+    if(view==="r"){map.invalidateSize();map.fitBounds(L.latLngBounds(now.map(x=>x.p)).pad(.2),{maxZoom:9,animate:false});tag();}
+  }
+  const labels=()=>{openBtn.textContent=L2("View on map","नक्शे पर देखें");shut.textContent=L2("Close map","नक्शा बंद करें");tabs[0].textContent=L2("Animated","एनिमेटेड");tabs[1].textContent=L2("Real map","असली नक्शा");};
+  /* a tied paper roll: the ribbon drops and the two ends roll apart to show the map */
+  function unroll(){
+    const target=view==="a"?anim:real,f=document.createElement("div");f.className="tm-rolls";f.innerHTML='<i class="tm-roll"></i><i class="tm-roll"></i><i class="tm-tie"></i>';
+    stage.appendChild(f);const [l,r,tie]=f.children,ease="cubic-bezier(.45,.05,.25,1)",go=(el,frames,o)=>el.animate(frames,Object.assign({fill:"both",easing:ease},o)),open={duration:1300,delay:450};
+    parts=[go(f,[{transform:"translateY(40px) scale(.7)",opacity:0},{transform:"none",opacity:1}],{duration:350}),
+      go(tie,[{transform:"translateX(-50%)",opacity:1},{transform:"translate(-50%,120px) rotate(14deg)",opacity:0}],{duration:350,delay:300}),
+      go(target,[{clipPath:"inset(0 50% 0 50%)"},{clipPath:"inset(0 0% 0 0%)"}],open),
+      go(l,[{left:"50%",width:"56px"},{left:"0%",width:"20px"}],open),go(r,[{left:"50%",width:"56px"},{left:"100%",width:"20px"}],open)];
+    return f;
+  }
+  const flat=f=>{f.remove();parts.forEach(p=>p.cancel());rolling=false;};
+  const after=fn=>Promise.all(parts.map(p=>p.finished)).then(fn,fn);
+  function openMap(){if(rolling||now.length<2)return;sheet.showModal();labels();show("a");if(calm.matches)return;rolling=true;const f=unroll();after(()=>flat(f));}
+  function closeMap(){if(rolling)return;const done=()=>{sheet.close();anim.innerHTML="";openBtn.focus();};if(calm.matches)return done();rolling=true;const f=unroll();parts.forEach(p=>{p.finish();p.reverse();});after(()=>{done();flat(f);});}
+  openBtn.onclick=openMap;shut.onclick=closeMap;sheet.addEventListener("cancel",e=>{e.preventDefault();closeMap();});
+  sheet.addEventListener("click",e=>{if(e.target===sheet)closeMap();});
+  tabs.forEach(b=>b.onclick=()=>show(b.dataset.v));
+  labels();new MutationObserver(()=>{labels();if(sheet.open)setTimeout(()=>show(view),0);}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
   render();
 })();
 
@@ -3512,7 +3581,7 @@ const L={
 const S=[
  {id:"gj",n:"Gujarat",city:"Kutch and Ahmedabad",col:"#4B2BB5",sky:["#1B0F52","#7A5BD0"],far:"#4E399C",land:"#F1EDFC",line:"#C9BEF0",g:"salt",mover:()=>cart("#4A2E5A"),orb:"moon",air:"stars"},
  {id:"up",n:"Uttar Pradesh",city:"Agra and Ayodhya",col:"#C2410C",sky:["#F08A6B","#FFE0B8"],far:"#C77E8C",land:"#4F8FB8",line:"#BFE3F2",g:"water",mover:()=>boat("#7A2E1C"),orb:"sun",air:"diya"},
- {id:"rj",n:"Rajasthan",city:"Jaisalmer and Jodhpur",col:"#B0175A",sky:["#E24C7A","#FFC46B"],far:"#C65F5A",land:"#E8A33E",line:"#C57C1E",g:"sand",mover:()=>g(at(0,0,camel("#5B3318"))+at(70,0,camel("#5B3318"),.85)+at(132,0,camel("#5B3318"),.7)),orb:"sun",air:"kite"},
+ {id:"rj",n:"Rajasthan",city:"Jaisalmer and Jodhpur",col:"#B0175A",sky:["#E24C7A","#FFC46B"],far:"#C65F5A",land:"#E8A33E",line:"#C57C1E",g:"sand",mover:()=>g(at(0,0,camel("#5B3318"))+at(70,0,camel("#5B3318"),.85)+at(132,0,camel("#5B3318"),.7)),orb:"sun",air:"none"},
  {id:"uk",n:"Uttarakhand",city:"Haridwar and Rishikesh",col:"#0E7C6B",sky:["#5FA8C8","#E8E2C0"],far:"#3F7A72",land:"#12707A",line:"#9FE0DA",g:"water",mover:()=>g(boat("#F2A20C")),orb:"sun",air:"diya"},
  {id:"hp",n:"Himachal Pradesh",city:"Manali and Solang",col:"#2F6FB0",sky:["#6E9FD6","#E4F0FB"],far:"#6C8DBA",land:"#FFFFFF",line:"#CBDCEF",g:"snow",mover:()=>gondola,cable:true,orb:"sun",air:"snow"},
  {id:"pb",n:"Punjab",city:"Amritsar and Wagah",col:"#C88A0E",sky:["#22305E","#E9A94B"],far:"#4A4470",land:"#1B2E5C",line:"#E9C06A",g:"water",mover:()=>birds,fly:true,orb:"moon",air:"stars"},
@@ -3521,6 +3590,47 @@ const S=[
  {id:"mp",n:"Madhya Pradesh",city:"Ujjain and Omkareshwar",col:"#8A3FB8",sky:["#5B2A80","#F59A5B"],far:"#4E2766",land:"#3F6B3A",line:"#6E9A50",g:"grass",mover:()=>tiger,orb:"sun",air:"diya"},
  {id:"jk",n:"Jammu and Kashmir",city:"Katra and Vaishno Devi",col:"#B3261E",sky:["#2B2D5E","#F0A25B"],far:"#35264F",land:"#EDE7F5",line:"#C9B8DE",g:"snow",mover:()=>walkers,orb:"moon",air:"snow"}
 ];
+
+/* ---- places that would otherwise share a state picture get their own landmark ---- */
+const dome=(x,y,rad,col)=>p("M"+(x-rad)+" "+y+"q0-"+rad*1.3+" "+rad+"-"+rad*1.5+"q"+rad+" "+rad*.2+" "+rad+" "+rad*1.5+"Z",col)+r(x-1,y-rad*1.5-7,2,7,col);
+const spire=(x,w,h,col,trim)=>p("M"+(x-w/2)+" 0q"+w*.04+"-"+h*.72+" "+w/2+"-"+h+"q"+w*.46+" "+h*.28+" "+w/2+" "+h+"Z",col)+many(Math.floor(h/18),i=>{const y=-14-i*16,k=w*(1-Math.pow((i+1)*16/(h+16),2))*.9;return r(x-k/2,y,k,2.5,trim);})+c(x,-h-4,5,"#F2C14E");
+const tree=(x,s,col)=>at(x,0,r(-5,-44,10,44,"#5A3A22")+c(0,-62,30,col)+c(-22,-48,20,col)+c(22,-50,22,col),s);
+const lion=g(p("M-40-24q6-16 28-12h26q10 2 12 12l-4 14v18h-7l-3-14h-24l-6 14h-7v-18q-8-4-8-14Z","#D99A42")+p("M-38-24q-22-4-20 16q2 6 6 8","none",' stroke="#D99A42" stroke-width="4" stroke-linecap="round"')+c(-53,2,4,"#6B3A14")+c(30,-30,21,"#8A4B1C")+c(32,-29,12,"#E0A552")+c(28,-32,2,"#2B1608")+c(37,-32,2,"#2B1608")+p("M29-26l3 3 3-3Z","#2B1608")+c(22,-45,4,"#8A4B1C")+c(41,-45,4,"#8A4B1C"));
+const P={
+ somnath:{sky:["#F4704F","#FFD58A"],far:"#A8557A",land:"#0F7C86",line:"#8FE0D8",g:"water",orb:"sun",air:"none",mover:()=>boat("#6E2A1C"),
+  art:()=>r(-170,-14,340,14,"#B8763A")+r(-96,-52,86,38,"#E5A95B")+dome(-78,-52,18,"#E5A95B")+dome(-34,-52,24,"#E5A95B")+at(44,-14,spire(0,80,142,"#E5A95B","#B8763A"))+at(-2,-14,spire(0,30,70,"#D9964A","#B8763A"))+at(90,-14,spire(0,30,70,"#D9964A","#B8763A"))+flag(44,-164,"#D6246E")+many(4,i=>r(-88+i*20,-36,9,22,"#7A3E1C",' rx="4"'))+r(32,-38,24,24,"#7A3E1C",' rx="11"')+r(148,-76,6,62,"#FFF1D0")+c(151,-82,8,"#FFF1D0")},
+ stou:{sky:["#4FA8E0","#D8F0FF"],far:"#4F8F6A",land:"#1F7A8C",line:"#A8E4E4",g:"water",orb:"sun",air:"none",mover:()=>g(""),
+  art:()=>p("M-120 0l24-34h192l24 34Z","#B9A58C")+r(-58,-46,116,14,"#D8C6AA")+p("M-22-46l6-82q-2-18 8-26h16q10 8 8 26l6 82Z","#8A6A4A")+r(-4,-160,8,9,"#8A6A4A")+c(0,-165,11,"#9A7854")+p("M-14-150q-6 40-2 92l8 2q-4-54 8-92ZM14-148q10 30 6 70l-6-2q2-40-8-66Z","#6E5236")+p("M-10-48v2M10-48v2","none",' stroke="#6E5236" stroke-width="8"')+at(-168,0,pine(56,"#2E6B45"))+at(166,0,pine(68,"#2E6B45"))},
+ gir:{sky:["#F6A84B","#FFE9B0"],far:"#7C8A4A",land:"#B89A45",line:"#7E6A28",g:"grass",orb:"sun",air:"none",mover:()=>g(at(0,0,lion,1.25)),
+  art:()=>tree(-150,1.25,"#4E7A34")+tree(-84,.8,"#668C3A")+tree(112,1.4,"#3F6B2E")+tree(186,.85,"#668C3A")+p("M-30 0q10-30 40-26q30 4 36 26Z","#8C7A66")+p("M30 0q8-18 26-16q16 3 20 16Z","#A3907A")},
+ ayodhya:{sky:["#2A1660","#F08A3C"],far:"#5A2E6E",land:"#2F4F8F",line:"#F2C14E",g:"water",orb:"moon",air:"diya",mover:()=>boat("#7A2E1C"),
+  art:()=>r(-160,-12,320,12,"#B06A5A")+r(-140,-24,280,12,"#C98270")+r(-118,-62,236,38,"#EFB7A0")+at(0,-60,spire(0,66,112,"#F4C2A8","#C98270"))+at(-62,-60,spire(0,44,72,"#EFB7A0","#C98270"))+at(62,-60,spire(0,44,72,"#EFB7A0","#C98270"))+dome(-102,-62,20,"#F4C2A8")+dome(102,-62,20,"#F4C2A8")+many(7,i=>r(-105+i*33,-50,13,26,"#8A3E3A",' rx="6"'))+flag(0,-178,"#F2891C")+flag(-62,-138,"#F2891C")+flag(62,-138,"#F2891C")},
+ mewar:{sky:["#F58CA8","#B9A0E8"],far:"#5E4C9E",land:"#3E8FC0",line:"#CDEBFA",g:"water",orb:"sun",air:"none",mover:()=>boat("#6E2A1C"),
+  art:()=>p("M-230-40L-190-96-140-78-90-124-30-96 20-134 80-100 140-128 230-60V-20H-230Z","#4C3F8F")+p("M-230-52L-190-106-140-88-90-134-30-106 20-144 80-110 140-138 230-72","none",' stroke="#E8D9B5" stroke-width="7" stroke-dasharray="12 3"')+r(-120,-44,240,44,"#FFFDF8")+r(-84,-66,168,22,"#FFF3E4")+dome(0,-66,24,"#FFFDF8")+dome(-66,-66,14,"#FFFDF8")+dome(66,-66,14,"#FFFDF8")+dome(-112,-44,13,"#FFFDF8")+dome(112,-44,13,"#FFFDF8")+many(8,i=>r(-108+i*29,-30,12,24,"#B0175A",' rx="6" opacity=".6"'))},
+ jodhpur:{sky:["#3F8FD8","#FFD9A0"],far:"#C07A5A",land:"#D99A4A",line:"#B57428",g:"sand",orb:"sun",air:"none",mover:()=>cart("#5B3318"),
+  art:()=>p("M-200 0L-140-74-80-62-20-92 60-72 130-84 200 0Z","#8C4A2F")+p("M-112-66v-54h26v10h22v-22h38v14h34v-28h44v20h30v16h26v46Z","#D97B45")+dome(-45,-118,12,"#E8975C")+dome(33,-132,14,"#E8975C")+many(9,i=>r(-100+i*23,-102,9,16,"#6B2E12",' rx="4"'))+many(13,i=>r(-190+i*29,-24-(i%3)*9,26,24+(i%3)*9,["#3F7FD0","#6AA4E8","#2F62B0"][i%3]))+many(13,i=>r(-181+i*29,-18-(i%3)*9,7,9,"#173A6B"))+flag(33,-153,"#F2A20C")},
+ ranth:{sky:["#6FB0D8","#F6E6B0"],far:"#5F7A4A",land:"#7E9440",line:"#55702A",g:"grass",orb:"sun",air:"none",mover:()=>g(at(0,0,tiger,1.35)),
+  art:()=>p("M-190 0L-120-86 90-92 180 0Z","#8C6A44")+p("M-116-84v-24h16v8h16v-8h16v8h26v-22h40v22h26v-8h16v8h16v-8h16v30Z","#B58A58")+dome(-10,-130,15,"#C99F6A")+many(5,i=>r(-70+i*30,-106,11,18,"#4A3018",' rx="5"'))+tree(-158,1.05,"#46702C")+tree(150,1.2,"#3A5E24")+tree(98,.7,"#5C8234")+p("M-70 10q70-20 150 0q-70 14-150 0Z","#4F9FC0")},
+ bikjod:{sky:["#E8663C","#FFCF6E"],far:"#B5543C",land:"#E0A244",line:"#B97A20",g:"sand",orb:"sun",air:"none",mover:()=>g(at(0,0,camel("#5B3318"))+at(72,0,camel("#5B3318"),.85)),
+  art:()=>r(-176,-62,352,62,"#A8432A")+many(18,i=>r(-176+i*20,-72,12,10,"#A8432A"))+many(4,i=>{const x=-176+i*108;return r(x,-96,28,96,"#B84E30")+dome(x+14,-96,17,"#E8975C");})+r(-70,-100,140,38,"#C45A38")+dome(-36,-100,17,"#F2B07A")+dome(36,-100,17,"#F2B07A")+dome(0,-100,24,"#F2B07A")+p("M-22 0v-34q22-30 44 0V0Z","#4A1E12")+many(5,i=>r(-58+i*26,-92,11,20,"#5A2414",' rx="5"'))+flag(0,-141,"#F2C14E")},
+ abu:{sky:["#7A8FD8","#FBD9C0"],far:"#4F7A6E",land:"#2E7FA0",line:"#BFE8F0",g:"water",orb:"sun",air:"none",mover:()=>boat("#F2A20C"),
+  art:()=>p("M-240-10L-170-110-110-60-50-128 20-70 90-138 160-72 240-116V0H-240Z","#3F6E5A")+r(-124,-12,248,12,"#D9D3E8")+r(-108,-58,216,46,"#FFFDF8")+dome(0,-58,38,"#FFFDF8")+dome(-58,-58,23,"#F6F2FF")+dome(58,-58,23,"#F6F2FF")+at(-90,-58,spire(0,26,50,"#F6F2FF","#C9C0E0"))+at(90,-58,spire(0,26,50,"#F6F2FF","#C9C0E0"))+many(10,i=>r(-101+i*22,-46,6,34,"#B9AFD6"))+flag(0,-122,"#B3261E")+at(-172,0,pine(64,"#27553F"))+at(170,0,pine(76,"#27553F"))},
+ shekh:{sky:["#F29A5A","#FFE3AE"],far:"#B9745A",land:"#E3B062",line:"#C08A34",g:"sand",orb:"sun",air:"none",mover:()=>cart("#5B3318"),
+  art:()=>r(-140,-112,280,112,"#F6DDB0")+r(-150,-122,300,12,"#B3261E")+r(-140,-64,280,7,"#1F7A8C")+r(-140,-10,280,10,"#B3261E")+many(9,i=>p("M"+(-132+i*30)+"-70v-20q10-18 20 0v20Z",i%2?"#1F7A8C":"#D6246E")+c(-122+i*30,-103,4,i%2?"#D6246E":"#2E8B3D"))+many(8,i=>Math.abs(i-3.5)<1?"":p("M"+(-128+i*34)+"-12v-26q9-14 18 0v26Z","#7A4A26"))+p("M-28 0v-44q28-34 56 0V0Z","#6B2E12")+p("M-1 0v-60","none",' stroke="#F2C14E" stroke-width="2"')+dome(-116,-122,18,"#D9964A")+dome(116,-122,18,"#D9964A")+dome(0,-122,27,"#E5A95B")+tree(-190,.8,"#7E8C3A")},
+ bikchit:{sky:["#7A2E7A","#FF9E5A"],far:"#8A3E5A",land:"#C97F38",line:"#9E5A1C",g:"sand",orb:"sun",air:"none",mover:()=>g(at(0,0,camel("#4A2410"))+at(72,0,camel("#4A2410"),.85)),
+  art:()=>p("M-200 0L-150-40H160L200 0Z","#7A3A26")+r(-160,-72,150,34,"#B8603A")+many(8,i=>r(-160+i*20,-80,11,8,"#B8603A"))+dome(-132,-72,17,"#E8975C")+dome(-46,-72,17,"#E8975C")+many(5,i=>r(-146+i*27,-62,9,18,"#4A1E12",' rx="4"'))+r(30,-52,70,14,"#A85432")+many(5,i=>r(43-i*.8,-72-i*18,44+i*1.6,15,i%2?"#E9B47A":"#D9975C")+r(58,-68-i*18,14,9,"#6B2E12",' rx="4"')+r(38-i,-75-i*18,54+i*2,4,"#8C4A2F"))+dome(65,-152,18,"#E9B47A")+flag(65,-179,"#D6246E")}
+};
+
+/* light from the top left: every flat colour becomes a soft gradient, so shapes look rounded */
+const mix=(h,to,k)=>"#"+[1,3,5].map(i=>Math.round(parseInt(h.substr(i,2),16)*(1-k)+to*k).toString(16).padStart(2,"0")).join("");
+function shade(body,uid){
+  const cols=new Set();
+  const out=body.replace(/fill="(#[0-9A-Fa-f]{6})"/g,(m,col)=>{cols.add(col);return 'fill="url(#sh-'+uid+"-"+col.slice(1)+')"';});
+  return "<defs>"+[...cols].map(col=>'<linearGradient id="sh-'+uid+"-"+col.slice(1)+'" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="'+mix(col,255,.3)+'"/><stop offset=".5" stop-color="'+col+'"/><stop offset="1" stop-color="'+mix(col,20,.24)+'"/></linearGradient>').join("")+"</defs>"+out;
+}
+const puff=(x,y,k)=>at(x,y,c(0,0,18,"#fff")+c(22,-10,24,"#fff")+c(48,-2,18,"#fff")+r(-6,-2,64,20,"#fff",' rx="10"'),k);
+const clouds=s=>g(g(puff(90,66,1)+puff(430,40,.7)+puff(620,98,.55),' class="cld"')+g(puff(90,66,1)+puff(430,40,.7)+puff(620,98,.55),' class="cld" style="animation-delay:-35s"'),' opacity="'+(s.orb==="moon"?.22:.82)+'"');
+const flock=s=>s.orb==="moon"||s.air==="snow"?"":g(g(many(3,i=>at(i*30,(i%2)*14,g(p("M-10 0q5-9 10 0q5-9 10 0","none",' stroke="#3A1526" stroke-width="2.2" stroke-linecap="round"'),' class="flap" style="animation-delay:-'+i*.2+'s"'))),' transform="translate(0,92)"'),' class="fly"');
 
 const grad=(id,a,b)=>'<defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient></defs>';
 const orb=s=>s.orb==="moon"?c(660,62,46,"#FFF4D6",' opacity=".16"')+c(660,62,28,"#FFF4D6")+c(650,56,6,"#E8DDBB")+c(670,72,4,"#E8DDBB"):c(660,70,44,"#FFF1C2",' opacity=".3"')+c(660,70,28,"#FFF1C2");
@@ -3546,13 +3656,13 @@ const move=(s,y)=>s.cable?at(150,y-24,rope+s.mover()):s.fly?at(0,86,g(s.mover(),
   const ID={"Gujarat":"gj","Uttar Pradesh":"up","Rajasthan":"rj","Uttarakhand":"uk","Himachal Pradesh":"hp","Punjab":"pb","Kerala":"kl","Goa":"go","Madhya Pradesh":"mp","Jammu and Kashmir":"jk"};
   const _scene=scene;
   scene=function(id){
-    const t=TRIPS.find(x=>x.id===id),st=t&&S.find(x=>x.id===ID[t.region.replace(/ by car$/,"")]);
+    const t=TRIPS.find(x=>x.id===id),st=P[id]||(t&&S.find(x=>x.id===ID[t.region.replace(/ by car$/,"")]));
     if(!st)return _scene(id);
     const hills=x=>at(x,0,p("M0 222L90 156L190 200L300 136L430 206L560 154L690 208L800 176V236H0Z",st.far));
     const near=x=>at(x,0,r(90,70,6,250,"#3A1E28")+r(72,84,42,4,"#3A1E28")+r(490,70,6,250,"#3A1E28")+r(472,84,42,4,"#3A1E28")+p("M93 86Q290 124 493 86M493 86Q690 124 893 86","none",' stroke="#3A1E28" stroke-width="1.2"')+many(6,i=>c(40+i*137,314,16+(i%3)*7,"#2F2038",' opacity=".55"')));
     // the land sits a little high so the price cards do not hide it
-    const world=g(ground(st)+g(at(420,238,L[st.id](),1.04),' class="arrive"')+move(st,286)+diyas(st)+r(0,318,800,40,st.land),' transform="translate(0,-18)"');
-    return svg(g(grad("gTrain",st.sky[0],st.sky[1])+r(0,0,800,320,"url(#gTrain)")+g(hills(0)+hills(800),' class="a1"')+world+air(st)+g(near(0)+near(800),' class="a2" opacity=".7"'),' class="jolt"'));
+    const world=g(ground(st)+g(at(420,238,(st.art||L[st.id])(),1.04),' class="arrive"')+move(st,286)+diyas(st)+r(0,318,800,40,st.land),' transform="translate(0,-18)"');
+    return svg(g(grad("gTrain",st.sky[0],st.sky[1])+r(0,0,800,320,"url(#gTrain)")+clouds(st)+shade(g(hills(0)+hills(800),' class="a1"')+world,id)+flock(st)+air(st)+g(near(0)+near(800),' class="a2" opacity=".7"'),' class="jolt"'));
   };
   const hero=document.getElementById("hero");
   // the window itself is drawn over the view, so it fits any screen shape
@@ -3584,6 +3694,10 @@ html body .hero::after{height:45%}
 html body .hero .cap{flex:0 0 auto;padding:0 16px!important;margin:0!important;min-height:0!important}
 .tframe .curtain{height:190px}
 .tframe .rail{top:54px}.tframe .rail.two{top:80px}}
+.hero svg .cld{animation:tr-cld 70s linear infinite}@keyframes tr-cld{from{transform:translateX(-800px)}to{transform:translateX(800px)}}
+.hero svg .fly{animation:tr-fly 22s linear infinite}@keyframes tr-fly{from{transform:translateX(-120px)}to{transform:translateX(900px)}}
+.hero svg .flap{transform-box:fill-box;transform-origin:50% 100%;animation:tr-flap .45s ease-in-out infinite alternate}@keyframes tr-flap{to{transform:scaleY(.25)}}
+@media(prefers-reduced-motion:reduce){.hero svg *{animation:none!important}}
 .hero .a1{animation:tr-slide 14s linear infinite}.hero .a2{animation:tr-slide 3.2s linear infinite}
 @keyframes tr-slide{to{transform:translateX(-800px)}}
 .hero .arrive{animation:tr-arrive 3.8s cubic-bezier(.12,.7,.2,1) both}@keyframes tr-arrive{from{transform:translateX(820px)}}
@@ -4106,6 +4220,42 @@ localize();
   }
   let spoke=state.lang;new MutationObserver(()=>{if(state.lang!==spoke){spoke=state.lang;setTimeout(()=>{if(location.hash==="#book")renderViews();},0);}}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
   if(location.hash==="#book")renderViews();
+})();
+
+/* ---------- two tips on the first visit, and a tracking link on train legs ---------- */
+(()=>{
+  const L=(en,hi)=>state.lang==="hi"?hi:en;
+  const css=document.createElement("style");css.textContent=".tour{position:absolute;z-index:800;width:min(92vw,420px);display:flex;gap:14px;align-items:center;background:#fff;color:#3A1526;border-radius:22px;padding:16px;box-shadow:0 10px 30px rgba(58,21,38,.3)}.tour svg{width:76px;height:76px;flex:none}.tour div{flex:1}.tour b{display:block;font:400 18px var(--display)}.tour p{margin:2px 0 10px;font-size:14px}.tour button{font:800 13.5px var(--body);cursor:pointer;border-radius:99px;border:1.5px solid #6E1239;background:#FFFAF6;color:#6E1239;padding:5px 16px;margin-right:8px}.tour small{float:right;color:#7A5566;padding-top:6px}.tour-lit{outline:4px solid #FFC93C!important;outline-offset:4px}.track{font-weight:800;color:#6E1239;text-underline-offset:3px;align-self:center}";
+  document.head.appendChild(css);
+  const CITY_ART='<svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="44" fill="#BFE3FF"/><circle cx="70" cy="28" r="9" fill="#FFC93C"/><path d="M16 74V46h14V34q9-14 18 0v12h10V40h20v34z" fill="#E86A8A"/><path d="M30 34q9-18 18 0z" fill="#B0175A"/><path d="M22 74V60q4-7 8 0v14zM38 74V56q5-9 10 0v18zM62 74V60q5-8 10 0v14z" fill="#6E1239"/><path d="M10 74h76v6H10z" fill="#3A1526"/></svg>';
+  const STEPS=[
+    {at:()=>document.querySelector(".stn-btn"),t:["Choose your city","अपना शहर चुनें"],p:["The whole plan changes with it.","पूरी योजना इसी के हिसाब से बदलती है।"],art:()=>CITY_ART},
+    {at:()=>document.querySelector(".tm-open"),t:["View on map","नक्शे पर देखें"],p:["Unroll a map of your route and distances.","अपने रास्ते और दूरियों का नक्शा खोलें।"],art:()=>{const a=document.querySelector(".tm-pin");return a?a.outerHTML.replace(/tmg|tmp/g,"$&2"):CITY_ART;}}];
+  let n=0,card=null,lit=null;
+  const end=()=>{if(card)card.remove();if(lit)lit.classList.remove("tour-lit");card=lit=null;try{localStorage.setItem("tp-tips","1");}catch(e){}};
+  function step(){
+    if(card)card.remove();if(lit)lit.classList.remove("tour-lit");
+    const s=STEPS[n],el=s&&s.at();if(!el||!el.offsetParent)return end();
+    lit=el;el.classList.add("tour-lit");if(n)el.scrollIntoView({block:"center",behavior:"smooth"});
+    card=document.createElement("div");card.className="tour";card.setAttribute("role","dialog");card.setAttribute("aria-label",L(s.t[0],s.t[1]));
+    card.innerHTML=s.art()+'<div><b>'+L(s.t[0],s.t[1])+'</b><p>'+L(s.p[0],s.p[1])+'</p><button type="button" data-next>'+(n?L("Got it","ठीक है"):L("Next","आगे"))+'</button>'+(n?"":'<button type="button" data-skip>'+L("Skip","छोड़ें")+'</button>')+'<small>'+(n+1)+'/2</small></div>';
+    document.body.appendChild(card);
+    const r=el.getBoundingClientRect(),w=card.offsetWidth;
+    card.style.left=Math.max(8,Math.min(r.left+scrollX,scrollX+document.documentElement.clientWidth-w-8))+"px";
+    card.style.top=(r.bottom+scrollY+14)+"px";
+    card.querySelector("[data-next]").onclick=()=>{n++;n<STEPS.length?step():end();};
+    const skip=card.querySelector("[data-skip]");if(skip)skip.onclick=end;
+  }
+  let seen="";try{seen=localStorage.getItem("tp-tips")||"";}catch(e){}
+  // wait until the welcome screen has gone, so the two never sit on top of each other
+  if(!seen){const wait=()=>document.querySelector(".wel")?setTimeout(wait,600):setTimeout(step,900);setTimeout(wait,1200);}
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&card)end();});
+
+  const track=()=>{document.querySelectorAll("#legs .track").forEach(a=>a.remove());if(state.mode!=="train")return;
+    document.querySelectorAll("#legs .leg").forEach(l=>{const b=l.querySelector(".btns");if(!b)return;const a=document.createElement("a");a.className="track";a.href="https://enquiry.indianrail.gov.in/mntes/";a.target="_blank";a.rel="noopener";a.textContent=L("Track your train","अपनी ट्रेन ट्रैक करें");b.appendChild(a);});};
+  const draw=render;render=function(){draw();track();};
+  new MutationObserver(()=>setTimeout(track,0)).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+  track();
 })();
 </script>
 </body>
