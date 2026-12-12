@@ -50,3 +50,5 @@ The music button plays short clips of tracks from [Pixabay Music](https://pixaba
 - Activity cards show a photo from Wikimedia Commons (credit on each photo); a few with no suitable photo keep the drawing.
 
 - The trip banner is a train window view of the chosen state.
+
+- Choosing another start city rewrites the route, day plan and booking legs. Those times are estimates; only the Jaipur trains and seats were checked.

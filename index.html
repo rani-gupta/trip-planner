@@ -3572,6 +3572,99 @@ html body .hero .cap{flex:0 0 auto;padding:0 16px!important;margin:0!important;m
   document.body.appendChild(css);
   hero.dataset.sc="";render();dress();
 })();
+
+/* ---------- journeys follow the start city: route, day plan and booking legs (times are estimates, no train numbers or seats are invented) ---------- */
+(function(){
+  const sel=document.getElementById("srcSel");if(!sel)return;
+  const AT={Jaipur:[26.91,75.79],Delhi:[28.61,77.21],Ahmedabad:[23.02,72.57],Mumbai:[19.08,72.88],Udaipur:[24.59,73.71],Jodhpur:[26.24,73.02],Agra:[27.18,78.02],Chandigarh:[30.73,76.78],Indore:[22.72,75.86],Lucknow:[26.85,80.95],Bengaluru:[12.97,77.59],Chennai:[13.08,80.27],Hyderabad:[17.39,78.49],Kolkata:[22.57,88.36],Pune:[18.52,73.86],Surat:[21.17,72.83],Bhopal:[23.26,77.41],Patna:[25.59,85.14],
+    Bhuj:[23.25,69.67],"Ahmedabad (Asarva)":[23.05,72.61],"Sabarmati (Ahmedabad)":[23.08,72.59],"Ayodhya Cantt":[26.77,82.14],Ayodhya:[26.80,82.20],Prayagraj:[25.44,81.85],Chittorgarh:[24.88,74.62],Kumbhalgarh:[25.15,73.59],Jaisalmer:[26.92,70.92],"Sam dunes":[26.83,70.52],Pushkar:[26.49,74.55],Ajmer:[26.45,74.64],Haridwar:[29.95,78.16],Rishikesh:[30.09,78.27],Manali:[32.24,77.19],Solang:[32.32,77.16],Amritsar:[31.63,74.87],Wagah:[31.60,74.57],Kochi:[9.93,76.27],Alleppey:[9.50,76.34],Goa:[15.50,73.83],"North Goa":[15.55,73.76],"South Goa":[15.27,73.96],Ujjain:[23.18,75.78],"Agra Cantt":[27.16,77.99],Mathura:[27.49,77.67],Vrindavan:[27.58,77.70],Ranthambore:[26.02,76.50],Bundi:[25.44,75.64],"Sawai Madhopur":[26.01,76.36],Bikaner:[28.02,73.31],"Mount Abu":[24.59,72.71],Mandawa:[28.05,75.15],Nawalgarh:[27.85,75.27],Patan:[23.85,72.13],"Jammu Tawi":[32.70,74.86],Katra:[32.99,74.93]};
+  const at=n=>AT[n]||AT[String(n).replace(/\s*\(.*\)/,"")];
+  const crow=(a,b)=>{const p=at(a),q=at(b);if(!p||!q)return 0;const r=x=>x*Math.PI/180,h=Math.sin(r(q[0]-p[0])/2)**2+Math.cos(r(p[0]))*Math.cos(r(q[0]))*Math.sin(r(q[1]-p[1])/2)**2;return 12742*Math.asin(Math.sqrt(h));};
+  const road=(a,b)=>Math.round(crow(a,b)*1.3/10)*10;
+  const hours=(mode,a,b)=>mode==="flight"?Math.round(crow(a,b)/650+1.5):Math.max(1,Math.round(crow(a,b)*1.3/(mode==="bus"?45:mode==="car"?55:52)));
+  const hi=x=>HI[x]||x;
+  // every new line is registered with its Hindi twin so the language button keeps working
+  const say=(en,h)=>{HI[en]=h;return en;};
+  const WORD={train:["Train","ट्रेन"],flight:["Flight","फ़्लाइट"],bus:["Bus","बस"],car:["Drive","कार से"]};
+  const keep=new Map();
+  const original=(o,keys)=>{let k=keep.get(o);if(!k){k={};keys.forEach(x=>k[x]=o[x]);keep.set(o,k);}return k;};
+  const tied=x=>/Jaipur/.test(x||"");
+
+  function legsFor(list,city){
+    const out=[];
+    list.forEach(l=>{
+      if(l.from!=="Jaipur"&&l.to!=="Jaipur"){out.push(l);return;}
+      const from=l.from==="Jaipur"?city:l.from,to=l.to==="Jaipur"?city:l.to;
+      if(crow(from,to)<40)return; // already there
+      const h=hours(l.k,from,to),dur=l.k==="car"?say("about "+h+" h, "+road(from,to)+" km","लगभग "+h+" घंटे, "+road(from,to)+" किमी"):say("about "+h+" h","लगभग "+h+" घंटे");
+      const n={k:l.k,name:l.k==="car"?"Drive":WORD[l.k][0],from,to,when:say("Check times","समय जाँचें"),dur,runs:""};
+      if(l.k==="bus")n.seat="https://www.redbus.in/bus-tickets/"+[from,to].map(x=>x.replace(/\s*\(.*\)/,"").toLowerCase().replace(/ /g,"-")).join("-to-");
+      out.push(n);
+    });
+    // living at the destination: say so instead of leaving the section empty
+    if(!out.length&&list.length)out.push({k:"car",name:say("Cab or auto","कैब या ऑटो"),from:city,to:list[0].to==="Jaipur"?list[0].from:list[0].to,when:say("Any time","कभी भी"),dur:say("local, no long journey","स्थानीय, लंबा सफ़र नहीं"),runs:""});
+    return out;
+  }
+
+  function planFor(o,mode,trains,city){
+    const stops=o.stops.map(x=>x==="Jaipur"?city:x).filter((x,i,a)=>x!==a[i-1]);
+    const first=o.stops[1],last=o.stops[o.stops.length-2],n=o.days.length,w=WORD[mode];
+    const days=o.days.map((day,di)=>{
+      const out=di<n/2,seen=new Set(),items=[];let athome=false;
+      day.items.forEach(it=>{
+        const text=it[1]+" "+(it[2]||"");
+        let row=it;
+        if(/^Arrive Jaipur/.test(it[1]))row=[it[0],say("Arrive "+city,hi(city)+" पहुँचें"),it[2]];
+        else if(tied(text)||trains.some(t=>it[1].includes(t))){
+          const a=out?city:last,b=out?first:city;
+          if(crow(a,b)<40){row=[say("Any time","कभी भी"),say(out?"Start from home":"Back home",out?"घर से शुरू करें":"घर वापस"),""];athome=true;}
+          else{const h=hours(mode,a,b);
+            row=[say("Check time","समय जाँचें"),say(w[0]+" to "+b,hi(b)+" के लिए "+w[1]),say("From "+a+", about "+h+" h. Times here are estimates.",hi(a)+" से लगभग "+h+" घंटे। समय अनुमान है।")];}
+        }
+        if(!seen.has(row[1])){seen.add(row[1]);items.push(row);}
+      });
+      const title=day.title==="Leave Jaipur"?say("Leave "+city,hi(city)+" से निकलें"):day.title.replace(/Jaipur/g,city);
+      return Object.assign({},day,{title,items},athome&&out?{stay:""}:null);
+    });
+    const h=crow(city,first)<40?0:hours(mode,city,first),was=hours(mode,"Jaipur",first);
+    let note=say("This plan is adjusted for "+city+". Trains, flights and times are estimates, so check them with the booking buttons below.",
+      "यह योजना "+hi(city)+" के हिसाब से बदली गई है। ट्रेन, फ़्लाइट और समय अनुमान हैं, इसलिए नीचे के बुकिंग बटन से जाँचें।");
+    const late=h>was+4&&h>12;
+    const warn=late?say("From "+city+" this takes about "+h+" h each way, longer than the plan allows. Add a day each way or choose flight.",
+      hi(city)+" से एक तरफ़ लगभग "+h+" घंटे लगते हैं, जो योजना से ज़्यादा है। दोनों तरफ़ एक-एक दिन जोड़ें या फ़्लाइट लें।"):"";
+    return {stops,days,checks:(o.checks||[]).filter(c=>!tied(c.msg)&&!trains.some(t=>c.msg.includes(t))),note:warn?warn+" "+note:note,gnote:undefined,noteParts:[warn,note]};
+  }
+
+  function apply(city){
+    const home=city==="Jaipur";
+    TRIPS.forEach(t=>{
+      const o=original(t,["why","book"]);
+      if(home){t.why=o.why;t.book=o.book;}
+      else{
+        const why=String(o.why).split(/(?<=\.)\s+/).filter(x=>!tied(x)).join(" ");
+        t.why=why;
+        t.book=[say("Your journey from "+city+", both ways",hi(city)+" से आने-जाने का टिकट")].concat((o.book||[]).filter(x=>!/Jaipur|\b\d{5}\b|Express|[Ww]aitlist|[Ff]light|[Tt]rain|[Bb]us\b/.test(x)));
+      }
+      t.variants.forEach(v=>{
+        const vo=original(v,["stops","days","checks","note","gnote"]);
+        const legs=LEGS[t.id]&&LEGS[t.id][v.mode];
+        let lo=null;if(legs){lo=keep.get(legs);if(!lo){lo={list:legs.slice()};keep.set(legs,lo);}}
+        if(home){Object.assign(v,vo);if(lo)legs.splice(0,legs.length,...lo.list);return;}
+        const trains=(lo?lo.list:[]).filter(l=>(l.from==="Jaipur"||l.to==="Jaipur")&&/\d{5}/.test(l.name)).map(l=>l.name);
+        const p=planFor(vo,v.mode,trains,city);
+        Object.assign(v,{stops:p.stops,days:p.days,checks:p.checks,note:p.noteParts.filter(Boolean).join("</div><div class=\"note\">"),gnote:p.gnote});
+        if(lo)legs.splice(0,legs.length,...legsFor(lo.list,city));
+      });
+    });
+  }
+  const words=city=>{const n=document.getElementById("srcnote");if(n&&city!=="Jaipur"){
+    n.innerHTML='<p style="margin:0">'+say("The route, day plan and booking links now start from "+city+". Journey times are estimates; seats are checked only for Jaipur.","रास्ता, दिन की योजना और बुकिंग लिंक अब "+hi(city)+" से शुरू होते हैं। सफ़र का समय अनुमान है; सीटें सिर्फ़ जयपुर के लिए जाँची गई हैं।")+'</p>';}};
+  // the petrol row shows the distance measured from Jaipur, so drop it for other cities
+  const draw=render;render=function(){draw();if(state.src!=="Jaipur")document.querySelectorAll("#costBox .br span").forEach(x=>{const t=x.textContent.replace(/ \((\d[\d,]*) (km|किमी)[^)]*\)/,"");if(t!==x.textContent)x.textContent=t;});};
+  const before=sel.onchange;
+  sel.onchange=()=>{apply(sel.value);before.call(sel);words(sel.value);localize(document.body);};
+  if(state.src!=="Jaipur"){apply(state.src);render();words(state.src);localize(document.body);}
+})();
 </script>
 </body>
 </html>
