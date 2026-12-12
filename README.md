@@ -1,8 +1,8 @@
-# December Trip Planner
+# Trip Planner
 
-An interactive planner for late-December trips from Jaipur: pick a state and trip, dates, who's going and how you travel, and the day plan, stays and cost update.
+An interactive planner for trips from Jaipur: pick a state and trip, dates, who's going and how you travel, and the day plan, stays and cost update.
 
-Live page: https://rani-gupta.github.io/december-trip-planner/
+Live page: https://rani-gupta.github.io/trip-planner/
 
 ## Music credits
 
