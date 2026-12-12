@@ -776,7 +776,7 @@ body.anim .items li:nth-child(1){animation-delay:.12s}body.anim .items li:nth-ch
   <div class="cards src" id="srcCards"></div>
 </section>
 
-<footer class="wrap">Confirm train times and seats on IRCTC before booking, as December fog delays trains. Costs are rough estimates, and hotel prices rise in New Year week. Check recent reviews for hotels and food.<br><a href="credits.html" target="_blank" rel="noopener">Photo and music credits</a></footer>
+<footer class="wrap"><style>.post{margin:0 0 18px;padding:7px;border-radius:8px;background:repeating-linear-gradient(135deg,#C62A6B 0 14px,#FFFAF6 14px 22px,#2F6FB0 22px 36px,#FFFAF6 36px 44px);color:#3A1526;text-align:left}.post>div{background:#FFFAF6;border-radius:3px;padding:16px}.post h3{margin:0;font:400 19px/1.3 var(--display);color:#6E1239}.post textarea{box-sizing:border-box;width:100%;min-height:72px;margin-top:10px;resize:vertical;font:15px/1.5 var(--body);color:#3A1526;border:1.5px solid #F3C3C9;border-radius:10px;padding:9px 12px;background:#fff}.post button{margin-top:8px;padding:8px 18px;border:0;border-radius:99px;background:#A81F5C;color:#FFF4ED;font:700 14px var(--body);cursor:pointer}.own{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 14px;padding-top:14px;margin-top:16px;border-top:1px solid #E7B9C2;font-size:13.5px;color:#7A5566}.own strong{color:#3A1526}.own nav{display:flex;gap:8px}.own a{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1px solid #E7B9C2;color:#6E1239}.own a:hover{background:#6E1239;border-color:#6E1239;color:#FFF4ED}.own svg{width:16px;height:16px;fill:currentColor}.post :focus-visible,.own a:focus-visible{outline:3px solid #2F8FE0;outline-offset:2px}</style><section class="post"><div><h3>Tell us what to fix or add</h3><textarea id="fbNote" aria-label="Your feedback" placeholder="A wrong time, a closed shop, a place to add..."></textarea><button type="button" id="fbSend">Send by email</button></div></section>Confirm train times and seats on IRCTC before booking, as December fog delays trains. Costs are rough estimates, and hotel prices rise in New Year week. Check recent reviews for hotels and food.<br><a href="credits.html" target="_blank" rel="noopener">Photo and music credits</a><div class="own"><span>Designed and developed by <strong>Rani Gupta</strong></span><nav aria-label="Contact the developer"><a href="https://www.linkedin.com/in/ranigupta7/" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4V21H3zM9.5 9.75h3.8v1.6h.06c.53-.95 1.83-1.95 3.76-1.95 4.02 0 4.76 2.5 4.76 5.76V21h-4v-5.2c0-1.24-.02-2.84-1.8-2.84-1.8 0-2.08 1.35-2.08 2.75V21h-4z"/></svg></a><a href="mailto:raniagrawal2001@gmail.com" aria-label="Email" title="Email"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm9 7.2L4.6 7H4v1.2l8 5.6 8-5.6V7h-.6z"/></svg></a></nav></div></footer>
 
 <script>
 const WD=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
@@ -3968,6 +3968,13 @@ localize();
   document.head.appendChild(css);
 })();
 /*end-food*/
+Object.assign(HI,{"Tell us what to fix or add":"बताइए क्या सुधारें या जोड़ें","Send by email":"ईमेल से भेजें","Designed and developed by":"डिज़ाइन और विकास:","Rani Gupta":"रानी गुप्ता"});
+/* feedback card: opens the visitor's own email app; nothing is stored by the site */
+(()=>{const n=document.getElementById("fbNote"),b=document.getElementById("fbSend");if(!n||!b)return;
+  b.onclick=()=>{location.href="mailto:raniagrawal2001@gmail.com?subject=Trip%20Planner%20feedback&body="+encodeURIComponent(n.value);};
+  const hint=()=>{n.placeholder=state.lang==="hi"?"ग़लत समय, बंद दुकान, कोई नई जगह...":"A wrong time, a closed shop, a place to add...";};
+  new MutationObserver(hint).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});hint();})();
+localize();
 </script>
 </body>
 </html>
