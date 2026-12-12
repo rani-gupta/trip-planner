@@ -4033,20 +4033,77 @@ localize();
         '<p class="go"><a href="#plan">'+L("See booking links in the day plan","बुकिंग लिंक दिन की योजना में देखें")+"</a></p>";
       cards.before(box);
     }
-    /* drop the packing and tip lines that don't suit this trip */
-    const drop=text=>
-      (/salt and sand|रेत/.test(text)&&!["kutch","jaisalmer","goa","bikjod","bikchit"].includes(t.id))||
-      (/Warm jacket|गर्म जैकेट/.test(text)&&(t.id==="goa"||t.id==="kl"))||
-      (/train journeys|lower berths|निचली/.test(text)&&state.mode!=="train")||
-      (/own car|अपनी कार/.test(text)&&state.mode!=="car");
-    cards.querySelectorAll(".card").forEach(c=>{
-      let cut=0;c.querySelectorAll("ul.chk li").forEach(li=>{if(drop(li.textContent)){li.remove();cut++;}});
-      if(!cut)return;
-      const all=c.querySelectorAll("ul.chk input"),done=c.querySelectorAll("ul.chk input:checked").length;
-      const n=c.querySelector("small");if(n)n.textContent=L(done+" of "+all.length+" done",all.length+" में से "+done+" पूरे");
-      const bar=c.querySelector(".prog i");if(bar)bar.style.width=(all.length?done/all.length*100:0)+"%";
-    });
+    advice(cards,t);
   };
+  /* practical lists for this plan: travel mode, weather at the place, who is going */
+  function advice(cards,t){
+    const m=state.mode,n=state.people,g=state.group,is=(...ids)=>ids.includes(t.id);
+    const hills=is("hp","uk","vd","abu"),desert=is("kutch","jaisalmer","bikjod","bikchit","shekh"),warm=is("goa","kl"),mild=is("somnath","stou","gir");
+    const temple=is("somnath","ayodhya","mp","agra","vd","pb","uk"),safari=is("ranth","gir");
+    const rooms=typeof roomsFor==="function"?roomsFor(n):Math.ceil(n/3);
+    const X=(cond,en,hi)=>cond?[en,hi]:null;
+    const book=m==="train"?[
+      X(1,"Book train tickets first, on IRCTC. Christmas week trains fill up fast","सबसे पहले IRCTC पर ट्रेन टिकट बुक करें। क्रिसमस के हफ़्ते में ट्रेनें जल्दी भरती हैं"),
+      X(1,"Best for a winter night: 3AC. The coach is closed, and bedsheet, blanket and pillow are usually given","सर्दी की रात के लिए 3AC सबसे अच्छा: डिब्बा बंद रहता है और आमतौर पर चादर, कंबल, तकिया मिलता है"),
+      X(1,"Taking Sleeper to save money? No bedding is given, so carry a blanket or sleeping bag for each person","पैसे बचाने को स्लीपर ले रहे हैं? बिस्तर नहीं मिलता, हर व्यक्ति के लिए कंबल या स्लीपिंग बैग साथ रखें"),
+      X(g==="family","Travelling with elders? Choose the lower berth preference while booking","बुज़ुर्ग साथ हैं? बुकिंग के समय लोअर बर्थ की पसंद चुनें"),
+      X(n>6,"One IRCTC ticket takes 6 people, so book in two or more tickets","एक IRCTC टिकट पर 6 लोग ही होते हैं, इसलिए दो या ज़्यादा टिकट बनाएँ"),
+      X(1,"Waitlisted? Tatkal opens one day before: 10 AM for AC, 11 AM for Sleeper (needs an Aadhaar-verified IRCTC account)","वेटिंग है? तत्काल एक दिन पहले खुलता है: AC 10 बजे, स्लीपर 11 बजे (आधार से सत्यापित IRCTC खाता चाहिए)")
+    ]:m==="flight"?[
+      X(1,"Book flights first. December fares rise as the date gets close","सबसे पहले फ़्लाइट बुक करें। दिसंबर में तारीख़ पास आने पर किराया बढ़ता है"),
+      X(1,"Check the baggage limit on your ticket. It is usually 15 kg check-in and 7 kg cabin","टिकट पर सामान की सीमा देखें: आमतौर पर 15 किलो चेक-इन और 7 किलो केबिन"),
+      X(1,"Do web check-in before leaving, and reach the airport 2 hours early","निकलने से पहले वेब चेक-इन करें और हवाई अड्डे 2 घंटे पहले पहुँचें"),
+      X(1,"Winter fog can delay flights, so do not plan anything tight after landing","सर्दी के कोहरे से फ़्लाइट लेट हो सकती है, उतरने के तुरंत बाद कुछ तय न रखें"),
+      X(g==="family","An elder who cannot walk far? Ask for wheelchair help while booking","बुज़ुर्ग ज़्यादा नहीं चल पाते? बुकिंग के समय व्हीलचेयर मदद माँगें")
+    ]:m==="bus"?[
+      X(1,"Pick an AC sleeper with good ratings for a night journey","रात के सफ़र के लिए अच्छी रेटिंग वाली AC स्लीपर बस चुनें"),
+      X(g==="family","Take lower berths for elders and children","बुज़ुर्गों और बच्चों के लिए नीचे की बर्थ लें"),
+      X(1,"AC buses get cold at night, so keep a shawl or blanket in your hand bag","AC बस रात में ठंडी हो जाती है, हाथ के बैग में शॉल या कंबल रखें"),
+      X(1,"Note the pickup point and the operator's phone number","चढ़ने की जगह और बस वाले का फ़ोन नंबर लिख लें")
+    ]:[
+      X(1,"Get the car serviced: tyres, spare wheel, battery and lights","गाड़ी की सर्विस कराएँ: टायर, स्टेपनी, बैटरी और लाइट"),
+      X(1,"Keep your licence, RC, insurance and pollution certificate","लाइसेंस, RC, बीमा और प्रदूषण प्रमाणपत्र साथ रखें"),
+      X(1,"Top up FASTag before you start","निकलने से पहले FASTag रिचार्ज करें"),
+      X(1,"Avoid night driving in winter fog, and take a break every 2 to 3 hours","सर्दी के कोहरे में रात में गाड़ी न चलाएँ और हर 2-3 घंटे में रुकें")
+    ];
+    book.push(X(1,"Then book stays with free cancellation: ask for "+rooms+(rooms===1?" room":" rooms")+" for "+n+(n===1?" person":" people"),"फिर मुफ़्त रद्दीकरण वाले कमरे बुक करें: "+n+" लोगों के लिए "+rooms+" कमरे"));
+    const pack=[
+      X(1,"Original photo ID for everyone, and a copy of tickets and bookings on your phone","सबका असली फ़ोटो पहचान पत्र, और फ़ोन में टिकट व बुकिंग की कॉपी"),
+      X(hills,"Heavy jacket, thermals, woollen cap, gloves and warm socks: the hills get very cold","भारी जैकेट, थर्मल, ऊनी टोपी, दस्ताने और गर्म मोज़े: पहाड़ों में कड़ाके की ठंड होती है"),
+      X(desert,"Warm jacket and thermals: desert days are mild but nights turn very cold","गर्म जैकेट और थर्मल: रेगिस्तान में दिन ठीक, पर रातें बहुत ठंडी"),
+      X(warm,"Light cotton clothes, a hat and slippers: it stays warm here","हल्के सूती कपड़े, टोपी और चप्पल: यहाँ मौसम गर्म रहता है"),
+      X(mild,"A sweater or light jacket for mornings and evenings","सुबह-शाम के लिए स्वेटर या हल्की जैकेट"),
+      X(!hills&&!desert&&!warm&&!mild,"Sweaters and a warm jacket: mornings and nights are cold, often foggy","स्वेटर और गर्म जैकेट: सुबह और रात ठंडी, अक्सर कोहरा"),
+      X(desert||warm,"Sunscreen, sunglasses and lip balm","सनस्क्रीन, धूप का चश्मा और लिप बाम"),
+      X(warm,"Mosquito repellent","मच्छर भगाने की क्रीम"),
+      X(temple,"Modest clothes and easy slip-on shoes for temples","मंदिर के लिए सादे कपड़े और आसानी से उतरने वाले जूते"),
+      X(safari,"Dull-coloured clothes and the same ID used for the safari booking","सफ़ारी के लिए हल्के रंग के कपड़े और बुकिंग वाला पहचान पत्र"),
+      X(1,"Regular medicines in the hand bag, plus fever, stomach and motion-sickness tablets and ORS","रोज़ की दवाएँ हाथ के बैग में, साथ में बुखार, पेट, उल्टी की दवा और ORS"),
+      X(1,"Phone chargers and a power bank"+(m==="flight"?" (power bank in cabin bag only)":""),"फ़ोन चार्जर और पावर बैंक"+(m==="flight"?" (पावर बैंक सिर्फ़ केबिन बैग में)":"")),
+      X(m==="train","Home food for the first meal, water bottles, and a chain with a lock for bags","पहले खाने के लिए घर का खाना, पानी की बोतलें, और सामान के लिए चेन-ताला"),
+      X(1,"Some cash in small notes for autos and small shops","ऑटो और छोटी दुकानों के लिए कुछ खुले पैसे")
+    ];
+    const care=[
+      X(g==="family","Children: keep a spare set of clothes and snacks handy, and put your phone number in their pocket","बच्चे: एक जोड़ी कपड़े और नाश्ता पास रखें, उनकी जेब में अपना फ़ोन नंबर डालें"),
+      X(g==="family","Elders: keep the walking day light and carry their prescription","बुज़ुर्ग: ज़्यादा पैदल न चलाएँ और डॉक्टर का पर्चा साथ रखें"),
+      X(g==="couple","Both of you should carry ID, hotels ask for it at check-in","दोनों पहचान पत्र रखें, होटल चेक-इन पर माँगते हैं"),
+      X(g==="friends","Decide one way to split costs before you leave","निकलने से पहले खर्च बाँटने का तरीका तय करें"),
+      X(1,"Share this plan and your hotel names with someone at home","यह योजना और होटल के नाम घर पर किसी को बताएँ"),
+      X(1,"Save emergency numbers: 112 for any emergency"+(m==="train"?", 139 for railway help":""),"आपात नंबर सेव करें: हर आपात के लिए 112"+(m==="train"?", रेलवे मदद के लिए 139":"")),
+      X(1,"Before locking up: turn off gas, water and switches","घर बंद करने से पहले गैस, पानी और स्विच बंद करें")
+    ];
+    const card=(title,color,rows)=>{
+      const list=rows.filter(Boolean),done=list.filter(r=>ticks["a:"+r[0]]).length;
+      return '<div class="card advice" style="--c:'+color+'"><h4>'+esc(title)+'</h4><div class="prog"><i style="width:'+(done/list.length*100)+'%"></i></div><small style="color:var(--muted)">'+L(done+" of "+list.length+" done",list.length+" में से "+done+" पूरे")+'</small><ul class="chk">'+
+        list.map((r,i)=>{const id="a-"+color.slice(1)+i,k="a:"+r[0];return '<li><input type="checkbox" id="'+id+'" data-k="'+esc(k)+'"'+(ticks[k]?" checked":"")+'><span><label for="'+id+'">'+esc(L(r[0],r[1]))+"</label></span></li>";}).join("")+"</ul></div>";
+    };
+    /* the trip's own bookings, keeping only what suits the travel mode */
+    const train=/Express|Shatabdi|Rath|\bTrain\b|trains?\b|\b\d{5}\b/i,bus=/\bbus(es)?\b|Volvo/i,air=/flights?\b/i,car=/Car service|FASTag|own car|Fuel stops|night halt/i;
+    const fits=x=>m==="train"?!car.test(x)&&!air.test(x):m==="flight"?!train.test(x)&&!bus.test(x)&&!car.test(x)&&!air.test(x):m==="bus"?!train.test(x)&&!car.test(x)&&!air.test(x):!train.test(x)&&!bus.test(x)&&!air.test(x);
+    const own=(t.book||[]).filter(fits).map(x=>[x,x]);
+    cards.innerHTML=card(L("How to book","बुकिंग कैसे करें"),"#4B2BB5",book)+(own.length?card(L("Also book for this trip","इस यात्रा के लिए यह भी बुक करें"),"#1F5FC9",own):"")+card(L("What to pack","क्या पैक करें"),"#0E8C88",pack)+card(L("Before you leave","निकलने से पहले"),"#D6246E",care);
+    localize(cards);
+  }
   let spoke=state.lang;new MutationObserver(()=>{if(state.lang!==spoke){spoke=state.lang;setTimeout(()=>{if(location.hash==="#book")renderViews();},0);}}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
   if(location.hash==="#book")renderViews();
 })();
