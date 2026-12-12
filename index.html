@@ -2931,7 +2931,7 @@ html body h1{background-image:linear-gradient(90deg,#8E1248,#D6246E 55%,#8E1248)
   document.head.appendChild(css);
 })();
 
-/* ---------- github.io extras, part 7: welcome screen (Jaipur theme), first visit only ---------- */
+/* ---------- github.io extras, part 7: welcome screen (Jaipur theme) ---------- */
 (function(){
   const srcSel=document.getElementById("srcSel");if(!srcSel)return;
   const store={get:k=>{try{return localStorage.getItem(k);}catch(e){return null;}},set:(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}}};
@@ -3076,7 +3076,7 @@ html body h1{background-image:linear-gradient(90deg,#8E1248,#D6246E 55%,#8E1248)
     q(".wel-skip").onclick=()=>close(true);
     q(".wel-lang").onclick=()=>{run++;if(synth)synth.cancel();document.getElementById("langBtn").click();draw();say([TEXT[lang()].hello],[],false);};
     el.addEventListener("keydown",e=>{if(e.key==="Escape")close(true);});
-    q(".wel-hear").focus();
+    q(".wel-hear").focus({preventScroll:true});
     say([TEXT[lang()].hello],[],false);
   }
   const brand=document.querySelector(".brand");
@@ -3119,7 +3119,7 @@ header .tabs a[aria-current="page"]{color:#fff}
 }`;
     document.head.appendChild(look);
   }
-  if(!store.get("tp-welcomed")||/[?&]welcome\b/.test(location.search))open();
+  open(); // on every open or reload; Skip closes it
 })();
 
 /* ---------- github.io extras, part 9: hide or show the state and city lists ---------- */
