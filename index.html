@@ -2747,7 +2747,7 @@ window.__TUNES={
   const sheet=document.createElement("dialog");sheet.className="tm-sheet";sheet.setAttribute("aria-label","Route map");
   sheet.innerHTML='<button type="button" class="tm-shut"></button><div class="tm-tabs"><button type="button" data-v="a"></button><button type="button" data-v="r"></button></div><div class="tm-stage"><div class="tm-anim"></div><div id="tmap" role="region" aria-label="Route map"></div></div><p class="tm-note"></p>';
   document.body.appendChild(sheet);
-  const mcss=document.createElement("style");mcss.textContent=`.tmap{margin:12px 0 4px;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}.tmap-h{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;padding:10px 16px}.tmap-h b{font-size:16px}.tmap-h small{color:var(--muted);font-size:13px}#tmap{height:min(66vh,560px);z-index:0;border-radius:10px;isolation:isolate}.tm-pin{width:64px;height:64px;flex:none}.tm-pin .hop{animation:tmhop 1.3s ease-in-out infinite alternate}@keyframes tmhop{to{transform:translateY(-6px)}}.tmap-h{align-items:center!important;gap:8px 14px!important}.tm-t{flex:1;min-width:160px}.tm-t b,.tm-t small{display:block}.tm-open,.tm-shut,.tm-tabs button{font:800 14px var(--body);cursor:pointer;border-radius:99px;border:1.5px solid #6E1239;background:#FFFAF6;color:#6E1239;padding:7px 18px}.tm-open,.tm-tabs button[aria-pressed=true]{background:#6E1239;color:#FFF4ED}.tm-sheet{border:0;border-radius:18px;padding:14px;background:#DDF0F4;color:#3A1526;width:min(96vw,900px);max-width:96vw;max-height:96vh}.tm-sheet::backdrop{background:rgba(30,8,20,.72)}.tm-shut{display:block;margin:0 0 8px auto}.tm-tabs{display:flex;gap:8px;margin:0 0 10px}.tm-stage{position:relative;width:min(100%,70vh);margin:0 auto}.tm-anim svg{display:block;width:min(100%,70vh);height:auto;margin:0 auto;border-radius:10px}.tm-note{margin:8px 0 0;font-size:13px}.tm-anim .flow{animation:tmflow 2.4s linear infinite}@keyframes tmflow{to{stroke-dashoffset:-34}}.tm-anim .stroll{animation:tmstroll 7s ease-in-out infinite alternate}@keyframes tmstroll{to{transform:translateX(16px)}}.tm-rolls{position:absolute;inset:0;pointer-events:none;z-index:600}.tm-roll{position:absolute;top:-8px;bottom:-8px;transform:translateX(-50%);border-radius:999px/14px;background:linear-gradient(90deg,#9C7A48,#E8D4A0 28%,#FFF4D2 45%,#D9BF86 70%,#8C6A3C);box-shadow:0 6px 14px rgba(40,20,5,.35)}.tm-tie{position:absolute;left:50%;top:46%;width:76px;height:22px;border-radius:5px;background:linear-gradient(#D6246E,#8A1048)}.tm-tie::before,.tm-tie::after{content:"";position:absolute;top:16px;width:12px;height:34px;background:#B0175A;clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%)}.tm-tie::before{left:24px;transform:rotate(14deg)}.tm-tie::after{left:40px;transform:rotate(-14deg)}@media(prefers-reduced-motion:reduce){.tm-pin .hop,.tm-anim .flow,.tm-anim .stroll{animation:none}}.tpin{width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);display:grid;place-items:center;font:800 12px/1 var(--body)}.tpin.home{background:#1c1740}`;document.head.appendChild(mcss);
+  const mcss=document.createElement("style");mcss.textContent=`.tmap{margin:12px 0 4px;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}.tmap-h{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;padding:10px 16px}.tmap-h b{font-size:16px}.tmap-h small{color:var(--muted);font-size:13px}#tmap{height:min(66vh,560px);z-index:0;border-radius:10px;isolation:isolate}.tm-pin{width:64px;height:64px;flex:none}.tm-pin .hop{animation:tmhop 1.3s ease-in-out infinite alternate}@keyframes tmhop{to{transform:translateY(-6px)}}.tmap-h{align-items:center!important;gap:8px 14px!important}.tm-t{flex:1;min-width:160px}.tm-t b,.tm-t small{display:block}.tm-open,.tm-shut,.tm-tabs button{font:800 14px var(--body);cursor:pointer;border-radius:99px;border:1.5px solid #6E1239;background:#FFFAF6;color:#6E1239;padding:7px 18px}.tm-open,.tm-tabs button[aria-pressed=true]{background:#6E1239;color:#FFF4ED}.tm-sheet{border:0;border-radius:18px;padding:14px;background:#DDF0F4;color:#3A1526;width:min(96vw,900px);max-width:96vw;max-height:96vh}.tm-sheet::backdrop{background:rgba(30,8,20,.72)}.tm-shut{display:block;margin:0 0 8px auto}.tm-tabs{position:absolute;top:8px;right:8px;z-index:700}.tm-tabs[hidden]{display:none}.tm-tabs button{font-size:12.5px;padding:4px 12px;box-shadow:0 2px 6px rgba(40,20,5,.25)}.tm-stage{position:relative;width:min(100%,70vh);margin:0 auto}.tm-anim svg{display:block;width:min(100%,70vh);height:auto;margin:0 auto;border-radius:10px}.tm-note{margin:8px 0 0;font-size:13px}.tm-anim .flow{animation:tmflow 2.4s linear infinite}@keyframes tmflow{to{stroke-dashoffset:-34}}.tm-anim .stroll{animation:tmstroll 7s ease-in-out infinite alternate}@keyframes tmstroll{to{transform:translateX(16px)}}.tm-rolls{position:absolute;inset:0;pointer-events:none;z-index:600}.tm-roll{position:absolute;top:-8px;bottom:-8px;transform:translateX(-50%);border-radius:999px/14px;background:linear-gradient(90deg,#9C7A48,#E8D4A0 28%,#FFF4D2 45%,#D9BF86 70%,#8C6A3C);box-shadow:0 6px 14px rgba(40,20,5,.35)}.tm-tie{position:absolute;left:50%;top:46%;width:76px;height:22px;border-radius:5px;background:linear-gradient(#D6246E,#8A1048)}.tm-tie::before,.tm-tie::after{content:"";position:absolute;top:16px;width:12px;height:34px;background:#B0175A;clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%)}.tm-tie::before{left:24px;transform:rotate(14deg)}.tm-tie::after{left:40px;transform:rotate(-14deg)}@media(prefers-reduced-motion:reduce){.tm-pin .hop,.tm-anim .flow,.tm-anim .stroll{animation:none}}.tpin{width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);display:grid;place-items:center;font:800 12px/1 var(--body)}.tpin.home{background:#1c1740}`;document.head.appendChild(mcss);
   const map=L.map("tmap",{scrollWheelZoom:false,attributionControl:true});
   mcss.textContent+=".leaflet-container .leaflet-control-attribution{font-size:9px;line-height:1.5;padding:0 4px;background:rgba(255,255,255,.55);color:#555}.leaflet-container .leaflet-control-attribution a{color:inherit}";
   map.attributionControl.setPrefix(false); // drops the Leaflet logo; the OpenStreetMap credit must stay
@@ -2828,13 +2828,13 @@ window.__TUNES={
   const anim=sheet.querySelector(".tm-anim"),real=sheet.querySelector("#tmap"),stage=sheet.querySelector(".tm-stage"),tabs=[...sheet.querySelectorAll(".tm-tabs button")],shut=sheet.querySelector(".tm-shut"),openBtn=box.querySelector(".tm-open"),calm=matchMedia("(prefers-reduced-motion:reduce)");
   function show(v){
     const can=inside();view=can?v:"r";
-    sheet.querySelector(".tm-tabs").hidden=!can;tabs.forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===view));
+    sheet.querySelector(".tm-tabs").hidden=!can;tabs.forEach(b=>b.hidden=b.dataset.v===view);
     anim.hidden=view!=="a";real.hidden=view!=="r";
     anim.innerHTML=view==="a"?drawn():"";
     sheet.querySelector(".tm-note").textContent=L2("About "+num(sum)+" km in all (estimate).","पूरा सफ़र लगभग "+num(sum)+" किमी (अनुमान)।")+" "+(state.mode==="train"?L2("The moving picture is only an animation. To see where your train really is, use Track your train in the day plan.","चलती तस्वीर सिर्फ़ एनिमेशन है। आपकी ट्रेन कहाँ है, यह देखने के लिए दिन की योजना में अपनी ट्रेन ट्रैक करें दबाएँ।"):L2("The moving picture is only an animation.","चलती तस्वीर सिर्फ़ एनिमेशन है।"));
     if(view==="r"){map.invalidateSize();map.fitBounds(L.latLngBounds(now.map(x=>x.p)).pad(.2),{maxZoom:9,animate:false});tag();}
   }
-  const labels=()=>{openBtn.textContent=L2("View on map","नक्शे पर देखें");shut.textContent=L2("Close map","नक्शा बंद करें");tabs[0].textContent=L2("Animated","एनिमेटेड");tabs[1].textContent=L2("Real map","असली नक्शा");};
+  const labels=()=>{openBtn.textContent=L2("View on map","नक्शे पर देखें");shut.textContent=L2("Close map","नक्शा बंद करें");tabs[0].textContent=L2("Drawn map","चित्र वाला नक्शा");tabs[1].textContent=L2("Real map","असली नक्शा");};
   /* a tied paper roll: the ribbon drops and the two ends roll apart to show the map */
   function unroll(){
     const target=view==="a"?anim:real,f=document.createElement("div");f.className="tm-rolls";f.innerHTML='<i class="tm-roll"></i><i class="tm-roll"></i><i class="tm-tie"></i>';
@@ -2846,6 +2846,7 @@ window.__TUNES={
     return f;
   }
   const flat=f=>{f.remove();parts.forEach(p=>p.cancel());rolling=false;};
+  stage.appendChild(sheet.querySelector(".tm-tabs"));
   const after=fn=>Promise.all(parts.map(p=>p.finished)).then(fn,fn);
   function openMap(){if(rolling||now.length<2)return;sheet.showModal();labels();show("a");if(calm.matches)return;rolling=true;const f=unroll();after(()=>flat(f));}
   function closeMap(){if(rolling)return;const done=()=>{sheet.close();anim.innerHTML="";openBtn.focus();};if(calm.matches)return done();rolling=true;const f=unroll();parts.forEach(p=>{p.finish();p.reverse();});after(()=>{done();flat(f);});}
@@ -4256,6 +4257,35 @@ localize();
   const draw=render;render=function(){draw();track();};
   new MutationObserver(()=>setTimeout(track,0)).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
   track();
+})();
+
+/* ---------- a colourful nudge beside the music button, since music starts off ---------- */
+(()=>{
+  const btn=document.getElementById("musicBtn"),top=btn&&btn.closest(".topctl");if(!top)return;
+  const L=(en,hi)=>state.lang==="hi"?hi:en;
+  const LINE={"Rajasthan":["Padharo sa! Hear Rajasthan","पधारो सा! राजस्थान को सुनें"],"Gujarat":["Garba mood? Tap to play","गरबा का मन? बजाने के लिए दबाएँ"],"Punjab":["Bhangra time! Tap to play","भांगड़ा टाइम! बजाने के लिए दबाएँ"],"Uttar Pradesh":["Feel the ghats. Tap to play","घाटों का एहसास। बजाने के लिए दबाएँ"],"Goa":["Beach mood? Tap to play","बीच का मूड? बजाने के लिए दबाएँ"],"Kerala":["Hear Kerala. Tap to play","केरल को सुनें। दबाएँ"]};
+  const css=document.createElement("style");css.textContent=".mnudge{position:absolute;top:-1px;z-index:40;display:flex;align-items:center;gap:8px;width:max-content;text-align:left;line-height:1.3;border:0;border-radius:99px;padding:8px 16px 8px 12px;cursor:pointer;font:800 13.5px var(--body);color:#fff;background:linear-gradient(100deg,#FF7A2F,#E0267A,#7A2BD6,#E0267A,#FF7A2F);background-size:300% 100%;box-shadow:0 6px 18px rgba(176,23,90,.35);animation:mnflow 5s linear infinite,mnnudge 1.6s ease-in-out infinite}.mnudge::after{content:'';position:absolute;right:-6px;top:50%;margin-top:-6px;border:6px solid transparent;border-right:0;border-left-color:#FF7A2F}.mnudge i{flex:none;display:flex;align-items:flex-end;gap:2px;height:15px}.mnudge i b{width:3px;border-radius:2px;background:#FFD23F;height:100%;transform-origin:bottom;animation:mneq .7s ease-in-out infinite alternate}.mnudge i b:nth-child(2){animation-delay:-.45s;background:#8CF0C8}.mnudge i b:nth-child(3){animation-delay:-.2s;background:#BFE3FF}.mnring{animation:mnring 1.6s ease-out infinite}.mnnote{position:absolute;top:100%;font-style:normal;font-size:15px;pointer-events:none;animation:mnrise 2.4s ease-out infinite;opacity:0}@keyframes mnflow{to{background-position:-300% 0}}@keyframes mnnudge{50%{transform:translateX(-5px)}}@keyframes mneq{from{transform:scaleY(.25)}}@keyframes mnring{0%{box-shadow:0 0 0 0 rgba(224,38,122,.65)}100%{box-shadow:0 0 0 14px rgba(224,38,122,0)}}@keyframes mnrise{20%{opacity:1}100%{opacity:0;transform:translateY(20px) rotate(18deg)}}@media(prefers-reduced-motion:reduce){.mnudge,.mnudge i b,.mnring{animation:none}.mnnote{display:none}}@media print{.mnudge{display:none}}";
+  document.head.appendChild(css);
+  let tip=null,timer=0;
+  const playing=()=>btn.getAttribute("aria-pressed")==="true";
+  const text=()=>{if(!tip)return;let s="";try{s=stateOf(T());}catch(e){}const w=LINE[s]||["Feel the vibe. Tap to play","माहौल बनाइए। बजाने के लिए दबाएँ"];tip.querySelector("span").textContent=L(w[0],w[1]);place();};
+  // sits to the left of the top buttons, so it never covers the heading
+  const place=()=>{const first=Math.min(...[...top.children].filter(x=>x!==tip).map(x=>x.getBoundingClientRect().left));tip.style.right=(top.getBoundingClientRect().right-first+10)+"px";tip.style.maxWidth=Math.max(110,first-18)+"px";};
+  const gone=()=>{clearTimeout(timer);if(!tip)return;tip.remove();tip=null;btn.classList.remove("mnring");};
+  function show(){
+    if(tip||playing())return;
+    tip=document.createElement("button");tip.type="button";tip.className="mnudge";
+    tip.innerHTML='<i aria-hidden="true"><b></b><b></b><b></b></i><span></span><em class="mnnote" style="left:18%;color:#E0267A" aria-hidden="true">♪</em><em class="mnnote" style="left:52%;color:#FF7A2F;animation-delay:.8s" aria-hidden="true">♫</em><em class="mnnote" style="left:82%;color:#7A2BD6;animation-delay:1.6s" aria-hidden="true">♪</em>';
+    tip.onclick=()=>{gone();btn.click();};
+    if(getComputedStyle(top).position==="static")top.style.position="relative";
+    top.appendChild(tip);btn.classList.add("mnring");text();timer=setTimeout(gone,20000);
+  }
+  btn.addEventListener("click",gone);
+  const draw=render;render=function(){draw();text();};
+  new MutationObserver(()=>setTimeout(text,0)).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+  addEventListener("resize",()=>{if(tip)place();});
+  // after the welcome screen, so the two do not sit on top of each other
+  const wait=()=>document.querySelector(".wel")?setTimeout(wait,500):setTimeout(show,700);setTimeout(wait,900);
 })();
 </script>
 </body>
