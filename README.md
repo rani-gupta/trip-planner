@@ -1,0 +1,30 @@
+# December Trip Planner
+
+An interactive planner for late-December trips from Jaipur: pick a state and trip, dates, who's going and how you travel, and the day plan, stays and cost update.
+
+Live page: https://rani-gupta.github.io/december-trip-planner/
+
+## Music credits
+
+The music button plays short clips of tracks from [Pixabay Music](https://pixabay.com/music/), used under the [Pixabay Content License](https://pixabay.com/service/license-summary/):
+
+| State | Tune | Track |
+|---|---|---|
+| Rajasthan | Kesariya | [Rajasthani Krishna Bhajan](https://pixabay.com/music/instrumental-rajasthani-krishna-bhajan-sarangi-khartal-dholak-585852/) |
+| Rajasthan | Maand | [Desert Rajasthan Folk Music](https://pixabay.com/music/folk-desert-rajasthan-folk-music-583283/) |
+| Rajasthan | Ghoomar | [Indian Rajasthani Style Cinematic Music](https://pixabay.com/music/india-free-soul-indian-rajasthani-style-cinematic-music-428685/) |
+| Gujarat | Garba | [Instrumental Garba Song 2025](https://pixabay.com/music/world-free-soul-instrumental-garba-song-2025-405946/) |
+| Gujarat | Dandiya | [Dandiyan](https://pixabay.com/music/india-dandiyan-bollywood-pop-music-421119/) |
+| Gujarat | Dayro | [Gujarati Krishna Bhajan](https://pixabay.com/music/instrumental-gujarati-krishna-bhajan-garba-influenced-devotional-rhythm-585856/) |
+| Punjab | Bhangra | [Bhangra instrumental music](https://pixabay.com/music/world-bhangra-instrumental-music-no-copyright-352835/) |
+| Punjab | Punjabi folk | [Heer Ranjha](https://pixabay.com/music/india-heer-ranjha-429171/) |
+| Uttar Pradesh | Ganga aarti | [Ganges River Ganga Aarti Ceremony](https://pixabay.com/music/acoustic-group-ganges-river-ganga-aarti-ceremony-474437/) |
+| Uttar Pradesh | Ram bhajan | [Awadhi Ram Bhajan](https://pixabay.com/music/traditional-jazz-awadhi-ram-bhajan-traditional-awadhi-folk-no-copyright-585850/) |
+| Uttar Pradesh | Kanha ki bansuri | [Kanha Ki Bansuri](https://pixabay.com/music/india-kanha-ki-bansuri-braj-krishna-bhajan-in-hindi-585862/) |
+| Uttar Pradesh | Ayodhya Deepawali | [Ayodhya Ki Deepawali](https://pixabay.com/music/instrumental-ayodhya-ki-deepawali-hindu-festive-music-612280/) |
+| Himachal Pradesh | Mountain air | [Himalayan Heart](https://pixabay.com/music/instrumental-himalayan-heart-background-music-surya-yonjan-561999/) |
+| Uttarakhand | Valley flute | [bansuri flute](https://pixabay.com/music/world-bansuri-flute-406082/) |
+| Jammu and Kashmir | Santoor sunrise | [Santoor Sunrise](https://pixabay.com/music/india-santoor-sunrise-627837/) |
+| Madhya Pradesh | Forest dawn | [Indian Bansuri Flute Tarana Raga](https://pixabay.com/music/meditationspiritual-indian-bansuri-flute-tarana-raga-music-525950/) |
+| Goa | Beach groove | [Tropical House Music - Goa](https://pixabay.com/music/beats-tropical-house-music-ashutosh-goa-419379/) |
+| Kerala | Onam tune | [Kerala Onam Music](https://pixabay.com/music/india-kerala-onam-music-391845/) |
