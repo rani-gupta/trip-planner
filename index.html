@@ -2722,14 +2722,14 @@ window.__TUNES={
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:15,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
   const layer=L.layerGroup().addTo(map);let lastKey="";
   function draw(){
-    const names=[...route.querySelectorAll(".stops span")].map(s=>s.textContent.trim());
+    const names=[...route.querySelectorAll(".stops span")].map(s=>((s.firstChild&&ORIG.get(s.firstChild))||s.textContent).trim());
     const pts=names.map(n=>LL[n]||LL[n.replace(/^.*\s/,"")]).map((p,i)=>p&&{p,n:names[i],i}).filter(Boolean);
     const key=pts.map(x=>x.n).join(">")+getComputedStyle(document.documentElement).getPropertyValue("--accent");if(key===lastKey)return;lastKey=key;
     layer.clearLayers();box.hidden=pts.length<2;if(box.hidden)return;
     const acc=getComputedStyle(document.documentElement).getPropertyValue("--accent").trim()||"#4B2BB5";
     L.polyline(pts.map(x=>x.p),{color:acc,weight:4,opacity:.85,dashArray:"8 8"}).addTo(layer);
     const seen={};pts.forEach((x,k)=>{const id=x.p.join();if(seen[id]){seen[id].n+=", "+(k+1);seen[id].m.setIcon(icon(seen[id].n,seen[id].home));return;}
-      const m=L.marker(x.p,{icon:icon(String(k+1),k===0),title:x.n}).bindTooltip(x.n,{direction:"top",offset:[0,-12]}).addTo(layer);seen[id]={m,n:String(k+1),home:k===0};});
+      const m=L.marker(x.p,{icon:icon(String(k+1),k===0),title:x.n}).bindTooltip(()=>state.lang==="hi"&&HI[x.n]?HI[x.n]:x.n,{direction:"top",offset:[0,-12]}).addTo(layer);seen[id]={m,n:String(k+1),home:k===0};});
     map.fitBounds(L.latLngBounds(pts.map(x=>x.p)).pad(.2),{maxZoom:9});
   }
   const icon=(t,home)=>L.divIcon({className:"",html:`<div class="tpin${home?" home":""}">${t}</div>`,iconSize:[26,26],iconAnchor:[13,13]});
@@ -2796,7 +2796,7 @@ window.__TUNES={
   const code=c=>c===0?"Clear":c<=2?"Mostly clear":c===3?"Cloudy":c<=48?"Fog":c<=57?"Drizzle":c<=67?"Rain":c<=77?"Snow":c<=82?"Showers":c<=86?"Snow showers":"Thunderstorm";
   let key="",cache={};
   async function show(){
-    const stops=[...document.querySelectorAll("#route .stops span")].map(s=>s.textContent.trim()).filter(n=>LLW[n]);
+    const stops=[...document.querySelectorAll("#route .stops span")].map(s=>((s.firstChild&&ORIG.get(s.firstChild))||s.textContent).trim()).filter(n=>LLW[n]);
     if(!stops.length)return;
     const home=LLW[stops[0]]||[26.91,75.79];let best=stops[0],bd=-1;stops.forEach(n=>{const d=km(home,LLW[n]);if(d>bd){bd=d;best=n;}});
     if(key===best&&wx.querySelector(".lwx"))return;
@@ -2806,7 +2806,7 @@ window.__TUNES={
     if(key!==best||!j||!j.current||!j.daily)return;
     const old=wx.querySelector(".lwx");if(old)old.remove();
     const d=document.createElement("div");d.className="lwx";
-    d.innerHTML='<h4>Forecast now: '+best+'</h4><p class="lwn"><b>'+Math.round(j.current.temperature_2m)+'°C</b> <span>'+code(j.current.weather_code)+'</span></p><ul class="lwl">'+
+    d.innerHTML='<h4><span>Forecast now</span>: <span>'+best+'</span></h4><p class="lwn"><b>'+Math.round(j.current.temperature_2m)+'°C</b> <span>'+code(j.current.weather_code)+'</span></p><ul class="lwl">'+
       j.daily.time.map((t,i)=>'<li><b>'+new Date(t+"T00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric"})+'</b><span>'+Math.round(j.daily.temperature_2m_min[i])+'° to '+Math.round(j.daily.temperature_2m_max[i])+'°</span><em>'+code(j.daily.weather_code[i])+'</em></li>').join("")+
       '</ul><small>Live forecast for the next 5 days from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>. The numbers above are typical for your dates.</small>';
     wx.appendChild(d);
@@ -2824,6 +2824,16 @@ window.__TUNES={
   b.innerHTML='<img src="icon.svg" width="48" height="48" alt=""><span>Trip Planner</span>';
   h.insertAdjacentElement("beforebegin",b);
   const css=document.createElement("style");css.textContent=`.brand{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-family:var(--display);font-size:22px}.brand img{display:block;border-radius:12px;box-shadow:0 4px 10px rgba(20,10,60,.25)}.hero-center .brand,header.center .brand{justify-content:center}`;document.head.appendChild(css);
+})();
+
+/* ---------- github.io extras, part 5: Hindi for the map, forecast and logo name ---------- */
+(function(){
+  const add={"Trip Planner":"ट्रिप प्लानर","Route map":"रास्ते का नक्शा","Straight lines between stops, not the road. Tap a pin for its name.":"पड़ावों के बीच सीधी रेखाएँ हैं, सड़क नहीं। नाम देखने के लिए पिन दबाएँ।",
+    "Forecast now":"अभी का मौसम","Clear":"साफ़","Mostly clear":"लगभग साफ़","Cloudy":"बादल","Fog":"कोहरा","Drizzle":"बूंदाबांदी","Rain":"बारिश","Snow":"बर्फ़बारी","Showers":"बौछारें","Snow showers":"बर्फ़ की बौछारें","Thunderstorm":"आंधी-तूफ़ान",
+    "Live forecast for the next 5 days from":"अगले 5 दिनों का ताज़ा पूर्वानुमान, स्रोत:",". The numbers above are typical for your dates.":"। ऊपर के तापमान आपकी तारीख़ों के सामान्य आंकड़े हैं।"};
+  const places={Agra:"आगरा",Ahmedabad:"अहमदाबाद",Ajmer:"अजमेर",Alleppey:"अलेप्पी",Amritsar:"अमृतसर",Ayodhya:"अयोध्या",Bhawan:"भवन",Bhuj:"भुज",Bikaner:"बीकानेर",Bundi:"बूंदी",Chandigarh:"चंडीगढ़",Chittorgarh:"चित्तौड़गढ़",Gir:"गिर",Haridwar:"हरिद्वार",Indore:"इंदौर",Jaipur:"जयपुर",Jaisalmer:"जैसलमेर",Jodhpur:"जोधपुर",Katra:"कटरा",Kevadia:"केवड़िया",Kochi:"कोच्चि",Kumbhalgarh:"कुंभलगढ़",Manali:"मनाली",Mandawa:"मंडावा",Mathura:"मथुरा","Mount Abu":"माउंट आबू",Munnar:"मुन्नार",Nawalgarh:"नवलगढ़","North Goa":"उत्तरी गोवा","Old Goa":"ओल्ड गोवा",Omkareshwar:"ओंकारेश्वर",Patan:"पाटन",Prayagraj:"प्रयागराज",Pushkar:"पुष्कर",Ranthambore:"रणथंभौर",Rishikesh:"ऋषिकेश","Sam dunes":"सम के टीले",Solang:"सोलंग",Somnath:"सोमनाथ","South Goa":"दक्षिण गोवा",Udaipur:"उदयपुर",Ujjain:"उज्जैन",Vrindavan:"वृंदावन",Wagah:"वाघा","White Rann":"सफ़ेद रण"};
+  [add,places].forEach(d=>Object.keys(d).forEach(k=>{if(!HI[k])HI[k]=d[k];}));
+  try{localize();}catch(e){}
 })();
 </script>
 </body>
