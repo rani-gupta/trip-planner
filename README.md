@@ -10,7 +10,7 @@ The music button plays short clips of tracks from [Pixabay Music](https://pixaba
 
 | State | Tune | Track |
 |---|---|---|
-| Rajasthan | Kesariya | [Rajasthani Krishna Bhajan](https://pixabay.com/music/instrumental-rajasthani-krishna-bhajan-sarangi-khartal-dholak-585852/) |
+| Rajasthan | Kesariya | [Kesariya, by ashutoshmusic](https://pixabay.com/music/india-kesariya-indian-no-copyright-music-631158/) |
 | Rajasthan | Maand | [Desert Rajasthan Folk Music](https://pixabay.com/music/folk-desert-rajasthan-folk-music-583283/) |
 | Rajasthan | Ghoomar | [Indian Rajasthani Style Cinematic Music](https://pixabay.com/music/india-free-soul-indian-rajasthani-style-cinematic-music-428685/) |
 | Gujarat | Garba | [Instrumental Garba Song 2025](https://pixabay.com/music/world-free-soul-instrumental-garba-song-2025-405946/) |
