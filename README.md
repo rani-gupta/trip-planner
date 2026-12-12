@@ -52,3 +52,5 @@ The music button plays short clips of tracks from [Pixabay Music](https://pixaba
 - The trip banner is a train window view of the chosen state.
 
 - Choosing another start city rewrites the route, day plan and booking legs. Those times are estimates; only the Jaipur trains and seats were checked.
+
+- Starting from Jodhpur shows named trains (from booking and timetable sites, 12 Dec 2026). Confirm on IRCTC.

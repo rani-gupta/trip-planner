@@ -3588,6 +3588,34 @@ html body .hero .cap{flex:0 0 auto;padding:0 16px!important;margin:0!important;m
   const original=(o,keys)=>{let k=keep.get(o);if(!k){k={};keys.forEach(x=>k[x]=o[x]);keep.set(o,k);}return k;};
   const tied=x=>/Jaipur/.test(x||"");
 
+  // Real trains, read from booking and timetable sites on 12 Dec 2026. "o:" is going, "b:" is coming back.
+  // Each entry: train, boarding station, getting-off station, times, extra note, departure shown in the day plan.
+  const REAL={Jodhpur:{
+    "o:Bhuj":["Jodhpur–Gandhidham SF Express 22483","Jodhpur (Bhagat Ki Kothi)","Gandhidham","23:00 → 08:30 next day","about 9 h 30 min, then 1 h by road to Bhuj","23:00"],
+    "o:Ahmedabad":["Suryanagari Express 12479","Jodhpur","Ahmedabad","","",""],
+    "b:Ahmedabad":["Suryanagari Express 12480","Ahmedabad","Jodhpur","20:35 → 05:15 next day","about 8 h 40 min","20:35"],
+    "o:Jaisalmer":["Swarn Nagari Express 12249","Jodhpur","Jaisalmer","04:00 → 09:00","about 5 h","04:00"],
+    "b:Jaisalmer":["Swarn Nagari Express 12250","Jaisalmer","Jodhpur","17:00 → 21:50","about 4 h 50 min","17:00"],
+    "o:Ajmer":["Jodhpur–Indore Express 14801","Jodhpur","Ajmer","08:00 → 12:30","about 4 h 30 min","08:00"],
+    "o:Chittorgarh":["Jodhpur–Indore Express 14801","Jodhpur","Chittorgarh","08:00 → 16:37","about 8 h 40 min","08:00"],
+    "o:Sawai Madhopur":["Ranthambore Express 12466","Jodhpur (Bhagat Ki Kothi)","Sawai Madhopur","04:40 → 12:25","about 7 h 45 min","04:40"],
+    "o:Ujjain":["Ranthambore Express 12466","Jodhpur (Bhagat Ki Kothi)","Ujjain","04:40 → 18:00","about 13 h 20 min","04:40"],
+    "o:Indore":["Ranthambore Express 12466","Jodhpur (Bhagat Ki Kothi)","Indore","04:40 → 21:05","about 16 h 30 min","04:40"],
+    "b:Indore":["Ranthambore Express 12465","Indore","Jodhpur (Bhagat Ki Kothi)","06:00 → 22:25","about 16 h 30 min","06:00"],
+    "o:Agra":["Marudhar Express 14854","Jodhpur","Agra","08:15 → same day","","08:15","Mon, Thu, Sat"],
+    "o:Ayodhya":["Marudhar Express 14854","Jodhpur","Ayodhya","08:15 → next day","","08:15","Mon, Thu, Sat"],
+    "b:Prayagraj":["Howrah–Jodhpur SF Express 12307","Prayagraj","Jodhpur","12:20 → next day","about 17 h or more","12:20"],
+    "o:Haridwar":["Barmer–Rishikesh Express 14888","Jodhpur","Haridwar","12:00 → 08:10 next day","about 20 h","12:00"],
+    "b:Haridwar":["Rishikesh–Barmer Express 14887","Haridwar","Jodhpur","21:15 → 15:45 next day","about 18 h 30 min","21:15"],
+    "o:Bikaner":["Ranakpur Express 14708","Jodhpur","Bikaner","06:45 → 11:25","about 4 h 40 min","06:45"],
+    "o:Chandigarh":["Train 19271 to Rajpura","Jodhpur","Rajpura","08:50 → 22:59","about 14 h, then 1 h by road to Chandigarh","08:50"],
+    "o:Jammu Tawi":["Ahmedabad–Jammu Tawi Express 19223","Jodhpur","Jammu Tawi","19:00 → next day","","19:00"]
+  }};
+  // seat numbers on the page were checked for boarding in Jaipur, so never show them on these trains
+  const seats=liveHtml;liveHtml=l=>l.noSeats?"":seats(l);
+  const town=n=>/Sabarmati/.test(n)?"Ahmedabad":/Pushkar/.test(n)&&/Ajmer/.test(n)?"Ajmer":n==="Pushkar"?"Ajmer":String(n).replace(/\s*\(.*\)/,"").replace(/ Cantt$/,"");
+  const real=(city,from,to)=>{const t=REAL[city];if(!t)return null;return from===city?t["o:"+town(to)]:to===city?t["b:"+town(from)]:null;};
+
   function legsFor(list,city){
     const out=[];
     list.forEach(l=>{
@@ -3595,6 +3623,9 @@ html body .hero .cap{flex:0 0 auto;padding:0 16px!important;margin:0!important;m
       const from=l.from==="Jaipur"?city:l.from,to=l.to==="Jaipur"?city:l.to;
       if(crow(from,to)<40)return; // already there
       const h=hours(l.k,from,to),dur=l.k==="car"?say("about "+h+" h, "+road(from,to)+" km","लगभग "+h+" घंटे, "+road(from,to)+" किमी"):say("about "+h+" h","लगभग "+h+" घंटे");
+      const r=l.k==="train"&&real(city,from,to);
+      if(r){out.push({k:"train",name:r[0],from:r[1].replace(/\s*\(.*\)/,""),to:r[2].replace(/\s*\(.*\)/,""),when:r[3]||say("Check times","समय जाँचें"),
+        dur:[/\(/.test(r[1]+r[2])?"Station: Bhagat Ki Kothi":"",r[4]].filter(Boolean).join(" · ")||say("about "+h+" h","लगभग "+h+" घंटे"),runs:r[6]||"",noSeats:true});return;}
       const n={k:l.k,name:l.k==="car"?"Drive":WORD[l.k][0],from,to,when:say("Check times","समय जाँचें"),dur,runs:""};
       if(l.k==="bus")n.seat="https://www.redbus.in/bus-tickets/"+[from,to].map(x=>x.replace(/\s*\(.*\)/,"").toLowerCase().replace(/ /g,"-")).join("-to-");
       out.push(n);
@@ -3616,7 +3647,9 @@ html body .hero .cap{flex:0 0 auto;padding:0 16px!important;margin:0!important;m
         else if(tied(text)||trains.some(t=>it[1].includes(t))){
           const a=out?city:last,b=out?first:city;
           if(crow(a,b)<40){row=[say("Any time","कभी भी"),say(out?"Start from home":"Back home",out?"घर से शुरू करें":"घर वापस"),""];athome=true;}
-          else{const h=hours(mode,a,b);
+          else{const h=hours(mode,a,b),r=mode==="train"&&real(city,a,b);
+            if(r)row=[r[5]||say("Check time","समय जाँचें"),say("Train to "+b,hi(b)+" के लिए ट्रेन"),say(r[0]+", "+r[1]+" to "+r[2]+". Check the time before booking.",r[0]+", "+hi(r[1])+" से "+hi(r[2])+"। बुकिंग से पहले समय जाँच लें।")];
+            else
             row=[say("Check time","समय जाँचें"),say(w[0]+" to "+b,hi(b)+" के लिए "+w[1]),say("From "+a+", about "+h+" h. Times here are estimates.",hi(a)+" से लगभग "+h+" घंटे। समय अनुमान है।")];}
         }
         if(!seen.has(row[1])){seen.add(row[1]);items.push(row);}
