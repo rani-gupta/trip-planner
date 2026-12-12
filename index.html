@@ -4006,6 +4006,50 @@ Object.assign(HI,{"Tell us what to fix or add":"बताइए क्या स
 localize();
 /* the seats note: plain small text with room around it, not a pill squeezed under the card */
 (()=>{const c=document.createElement('style');c.textContent='.wrap .fresh,.fresh#fresh{margin:12px 6px 14px;padding:0;width:auto;background:none;border:0;border-radius:0;box-shadow:none;font-size:12.5px;font-weight:400;line-height:1.5;color:#7A5566}.fresh#fresh .ld{display:none}';document.head.appendChild(c);})();
+
+/* ---------- Book and pack follows the chosen plan: its dates, travel and stays ---------- */
+(()=>{
+  const L=(en,h)=>state.lang==="hi"?h:en;
+  const esc=x=>String(x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const txt=(el,q)=>{const n=el.querySelector(q);return n?n.textContent.trim():"";};
+  const css=document.createElement("style");css.textContent=".yourplan{margin:0 0 16px}.yourplan h4{margin:0 0 2px}.yourplan .sum{color:#7A5566;font-size:13.5px;margin:0 0 10px}.yourplan h5{margin:12px 0 4px;font-size:14px;color:#6E1239}.yourplan dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 14px;margin:0;font-size:14px}.yourplan dt{color:#7A5566;white-space:nowrap}.yourplan dd{margin:0}.yourplan .go{margin-top:12px;font-size:13.5px}.yourplan .go a{color:#6E1239;text-underline-offset:3px}@media(max-width:520px){.yourplan dl{grid-template-columns:minmax(0,1fr)}.yourplan dd{margin-bottom:6px}}";
+  document.head.appendChild(css);
+  const draw=renderViews;
+  renderViews=function(){
+    draw();
+    const cards=document.getElementById("bookCards");if(!cards)return;
+    document.querySelectorAll(".yourplan").forEach(n=>n.remove());
+    const t=T(),days=[...document.querySelectorAll("#days article.day")];
+    const travel=[...document.querySelectorAll("#legs .leg")].map(l=>{const s=[...l.querySelectorAll(".meta>span")];return [txt(l,"h4"),s.slice(0,2).map(x=>x.textContent.trim()).filter(Boolean).join(", ")];});
+    const stays=days.map(d=>{const bed=d.querySelector(".stay .bed");return [txt(d,".day-h .dt"),bed?txt(bed.parentElement,"b"):""];}).filter(x=>x[1]&&!/^(Home|घर)/.test(x[1]));
+    const list=rows=>"<dl>"+rows.map(([a,b])=>"<dt>"+esc(a)+"</dt><dd>"+esc(b)+"</dd>").join("")+"</dl>";
+    if(days.length){
+      const first=txt(days[0],".day-h .dt"),last=txt(days[days.length-1],".day-h .dt");
+      const box=document.createElement("div");box.className="card yourplan";box.style.setProperty("--c",t.color);
+      box.innerHTML="<h4>"+esc(t.name)+"</h4>"+
+        '<p class="sum">'+esc(first+" – "+last+" · "+L(days.length+" days, "+state.people+(state.people===1?" person":" people"),days.length+" दिन, "+state.people+" लोग"))+"</p>"+
+        (travel.length?"<h5>"+L("Travel","सफ़र")+"</h5>"+list(travel):"")+
+        (stays.length?"<h5>"+L("Where you sleep","रात कहाँ रुकेंगे")+"</h5>"+list(stays):"")+
+        '<p class="go"><a href="#plan">'+L("See booking links in the day plan","बुकिंग लिंक दिन की योजना में देखें")+"</a></p>";
+      cards.before(box);
+    }
+    /* drop the packing and tip lines that don't suit this trip */
+    const drop=text=>
+      (/salt and sand|रेत/.test(text)&&!["kutch","jaisalmer","goa","bikjod","bikchit"].includes(t.id))||
+      (/Warm jacket|गर्म जैकेट/.test(text)&&(t.id==="goa"||t.id==="kl"))||
+      (/train journeys|lower berths|निचली/.test(text)&&state.mode!=="train")||
+      (/own car|अपनी कार/.test(text)&&state.mode!=="car");
+    cards.querySelectorAll(".card").forEach(c=>{
+      let cut=0;c.querySelectorAll("ul.chk li").forEach(li=>{if(drop(li.textContent)){li.remove();cut++;}});
+      if(!cut)return;
+      const all=c.querySelectorAll("ul.chk input"),done=c.querySelectorAll("ul.chk input:checked").length;
+      const n=c.querySelector("small");if(n)n.textContent=L(done+" of "+all.length+" done",all.length+" में से "+done+" पूरे");
+      const bar=c.querySelector(".prog i");if(bar)bar.style.width=(all.length?done/all.length*100:0)+"%";
+    });
+  };
+  let spoke=state.lang;new MutationObserver(()=>{if(state.lang!==spoke){spoke=state.lang;setTimeout(()=>{if(location.hash==="#book")renderViews();},0);}}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+  if(location.hash==="#book")renderViews();
+})();
 </script>
 </body>
 </html>
