@@ -53,4 +53,4 @@ The music button plays short clips of tracks from [Pixabay Music](https://pixaba
 
 - Choosing another start city rewrites the route, day plan and booking legs. Those times are estimates; only the Jaipur trains and seats were checked.
 
-- Starting from Jodhpur shows named trains (from booking and timetable sites, 12 Dec 2026). Confirm on IRCTC.
+- Other start cities show named trains where one was found on booking and timetable sites (12 Dec 2026); the rest show estimates. Confirm on IRCTC.
