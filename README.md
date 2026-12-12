@@ -34,3 +34,11 @@ The music button plays short clips of tracks from [Pixabay Music](https://pixaba
 - Tapping a place opens photos fetched live from [Wikimedia Commons](https://commons.wikimedia.org/). Each caption names the photographer and licence of that photo.
 - The route map uses [Leaflet](https://leafletjs.com/) with map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. Lines are straight between stops, not the road route.
 
+
+## More on the github.io version
+
+- **Link preview:** sharing the link in WhatsApp or similar shows a title, description and preview image.
+- **Share plan** button (next to Finalize) shares the chosen trip, dates, people and cost through the phone's share sheet, or copies it to the clipboard.
+- **Add to calendar** downloads an `.ics` file with one all-day event per day of the plan.
+- **Install and offline:** the page can be added to a phone's home screen. Music clips are saved after their first play, so tunes you have heard work offline.
+- **Live forecast:** the weather box also shows a 5-day forecast for the farthest stop, from [Open-Meteo](https://open-meteo.com/).

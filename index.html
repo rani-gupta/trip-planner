@@ -21,6 +21,19 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-off
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 </style>
+<meta name="description" content="Plan trips from Jaipur: pick a state, dates, who is going and how you travel, and get day plans, stays, costs, real photos and a route map.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Trip Planner">
+<meta property="og:description" content="Plan trips from Jaipur: pick a state, dates, who is going and how you travel, and get day plans, stays, costs, real photos and a route map.">
+<meta property="og:url" content="https://rani-gupta.github.io/trip-planner/">
+<meta property="og:image" content="https://rani-gupta.github.io/trip-planner/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#4B2BB5">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" crossorigin="anonymous">
 </head>
 <body>
@@ -2723,6 +2736,85 @@ window.__TUNES={
   const _r=render;render=function(){_r();try{draw();}catch(e){}};
   new ResizeObserver(()=>map.invalidateSize()).observe(document.getElementById("tmap"));
   render();
+})();
+
+/* ---------- github.io extras, part 2: share, add to calendar, installable offline app ---------- */
+(function(){
+  const fin=document.getElementById("finBtn"),box=fin&&fin.closest(".finbox");
+  if(box){
+    const row=document.createElement("div");row.className="xrow";
+    row.innerHTML='<button type="button" class="xbtn" id="shareBtn"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Share plan</span></button><button type="button" class="xbtn" id="icsBtn"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 5h18v16H3zM3 10h18M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Add to calendar</span></button>';
+    box.appendChild(row);
+    const css=document.createElement("style");css.textContent=`.xrow{display:flex;gap:8px;margin-top:10px}.xbtn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;font-size:14px;border-radius:12px;padding:8px 6px;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}.xbtn:hover{border-color:var(--accent);background:var(--accent-soft);transform:translateY(-1px)}.xbtn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}.xtoast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,30px);opacity:0;z-index:9000;max-width:min(92vw,460px);padding:12px 18px;border-radius:16px;background:#1c1740;color:#fff;font-weight:600;font-size:14px;box-shadow:0 14px 34px rgba(20,10,60,.4);pointer-events:none;transition:opacity .3s,transform .4s cubic-bezier(.2,1.5,.4,1)}.xtoast.show{opacity:1;transform:translate(-50%,0)}`;document.head.appendChild(css);
+    const toast=document.createElement("div");toast.className="xtoast";toast.setAttribute("role","status");document.body.appendChild(toast);let tt;
+    const say=m=>{toast.textContent=state.lang==="hi"&&HI[m]?HI[m]:m;toast.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove("show"),3200);};
+    const days=()=>[...document.querySelectorAll("#days .day")];
+    const dayDate=i=>new Date(yr(state.month),state.month,state.start+i);
+    const d8=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0");
+    const BS=String.fromCharCode(92),NL=String.fromCharCode(10),CR=String.fromCharCode(13);
+    const esc=s=>String(s).split(BS).join(BS+BS).split(";").join(BS+";").split(",").join(BS+",").split(CR).join("").split(NL).join(BS+"n");
+    const fold=l=>{const o=[];let b=0,cur="";for(const ch of l){const n=new TextEncoder().encode(ch).length;if(b+n>73){o.push(cur);cur=" "+ch;b=1+n;}else{cur+=ch;b+=n;}}o.push(cur);return o.join("\r\n");};
+    const tripName=()=>{try{return T().name;}catch(e){return "Trip";}};
+    const txt=el=>el?el.textContent.replace(/\s+/g," ").trim():"";
+    function dayInfo(el){
+      const items=[...el.querySelectorAll(".items li")].map(li=>{const t=txt(li.querySelector("time")),p=txt(li.querySelector(".p")),d=txt(li.querySelector(".d"));return (t?t+" - ":"")+p+(d?". "+d:"");});
+      const stay=[...el.querySelectorAll(".stay .ln2")].map(r=>txt(r.querySelector(".tag"))+": "+txt(r.lastElementChild)).filter(x=>x.length>2);
+      return {title:txt(el.querySelector(".day-h h3")),items,stay};
+    }
+    document.getElementById("icsBtn").onclick=()=>{
+      const ds=days();if(!ds.length){say("Pick dates that fit first, then add to calendar");return;}
+      const now=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
+      const ev=ds.map((el,i)=>{const d=dayDate(i),n=new Date(d);n.setDate(n.getDate()+1);const info=dayInfo(el);
+        return ["BEGIN:VEVENT","UID:trip-"+state.trip+"-"+d8(d)+"-"+i+"@rani-gupta.github.io","DTSTAMP:"+now,"DTSTART;VALUE=DATE:"+d8(d),"DTEND;VALUE=DATE:"+d8(n),
+          "SUMMARY:"+esc("Day "+(i+1)+": "+info.title+" ("+tripName()+")"),"DESCRIPTION:"+esc(info.items.concat(info.stay.length?[""].concat(info.stay):[]).join("\n")),"END:VEVENT"].map(fold).join("\r\n");});
+      const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Trip Planner//EN","CALSCALE:GREGORIAN"].join("\r\n")+"\r\n"+ev.join("\r\n")+"\r\nEND:VCALENDAR\r\n";
+      const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar;charset=utf-8"}));a.download=tripName().replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"").toLowerCase()+".ics";
+      document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);say("Calendar file saved. Open it to add "+ds.length+" days.");
+    };
+    document.getElementById("shareBtn").onclick=async()=>{
+      const ds=days(),url=location.origin+location.pathname;
+      let text=tripName();
+      if(ds.length){const a=dayDate(0),b=dayDate(ds.length-1),f=d=>d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+        const cost=(document.querySelector("#costBox .cost")||{}).textContent;
+        text+=": "+f(a)+" to "+f(b)+(state.people?", "+state.people+" "+(state.people===1?"person":"people"):"")+(cost?", about "+cost.trim():"")+".";}
+      try{if(navigator.share){await navigator.share({title:"Trip Planner",text,url});return;}}catch(e){if(e&&e.name==="AbortError")return;}
+      try{await navigator.clipboard.writeText(text+"\n"+url);say("Copied to your clipboard. Paste it into a chat.");}
+      catch(e){say(text+" "+url);}
+    };
+    Object.assign(HI,{"Share plan":"प्लान शेयर करें","Add to calendar":"कैलेंडर में जोड़ें","Pick dates that fit first, then add to calendar":"पहले ऐसी तारीख़ें चुनें जो फ़िट हों","Copied to your clipboard. Paste it into a chat.":"कॉपी हो गया। चैट में पेस्ट करें।"});
+  }
+  if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))
+    window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+  try{localize();}catch(e){}
+})();
+
+/* ---------- github.io extras, part 3: live forecast for the main destination (Open-Meteo, no key needed) ---------- */
+(function(){
+  const wx=document.getElementById("wxBox");if(!wx)return;
+  const LLW={Agra:[27.18,78.02],Ahmedabad:[23.02,72.57],Ajmer:[26.45,74.64],Alleppey:[9.49,76.33],Amritsar:[31.63,74.87],Ayodhya:[26.8,82.2],Bhawan:[33.03,74.95],Bhuj:[23.25,69.67],Bikaner:[28.02,73.31],Bundi:[25.44,75.64],Chandigarh:[30.73,76.78],Chittorgarh:[24.88,74.62],Gir:[21.17,70.6],Haridwar:[29.95,78.16],Indore:[22.72,75.86],Jaisalmer:[26.92,70.91],Jodhpur:[26.24,73.02],Katra:[32.99,74.93],Kevadia:[21.88,73.72],Kochi:[9.96,76.24],Kumbhalgarh:[25.15,73.59],Manali:[32.24,77.19],Mandawa:[28.06,75.15],Mathura:[27.49,77.67],"Mount Abu":[24.59,72.71],Munnar:[10.09,77.06],Nawalgarh:[27.85,75.27],"North Goa":[15.55,73.76],"Old Goa":[15.5,73.91],Omkareshwar:[22.24,76.15],Patan:[23.85,72.13],Prayagraj:[25.44,81.85],Pushkar:[26.49,74.55],Ranthambore:[26.02,76.35],Rishikesh:[30.09,78.27],"Sam dunes":[26.83,70.51],Solang:[32.32,77.16],Somnath:[20.89,70.4],"South Goa":[15.15,74.0],Udaipur:[24.59,73.71],Ujjain:[23.18,75.78],Vrindavan:[27.58,77.7],Wagah:[31.6,74.57],"White Rann":[23.83,69.65]};
+  const km=(a,b)=>{const r=Math.PI/180,x=(b[1]-a[1])*r*Math.cos((a[0]+b[0])*r/2),y=(b[0]-a[0])*r;return Math.hypot(x,y)*6371;};
+  const code=c=>c===0?"Clear":c<=2?"Mostly clear":c===3?"Cloudy":c<=48?"Fog":c<=57?"Drizzle":c<=67?"Rain":c<=77?"Snow":c<=82?"Showers":c<=86?"Snow showers":"Thunderstorm";
+  let key="",cache={};
+  async function show(){
+    const stops=[...document.querySelectorAll("#route .stops span")].map(s=>s.textContent.trim()).filter(n=>LLW[n]);
+    if(!stops.length)return;
+    const home=LLW[stops[0]]||[26.91,75.79];let best=stops[0],bd=-1;stops.forEach(n=>{const d=km(home,LLW[n]);if(d>bd){bd=d;best=n;}});
+    if(key===best&&wx.querySelector(".lwx"))return;
+    key=best;const [lat,lon]=LLW[best];
+    let j=cache[best];
+    if(!j){try{const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+"&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=5");j=cache[best]=await r.json();}catch(e){return;}}
+    if(key!==best||!j||!j.current||!j.daily)return;
+    const old=wx.querySelector(".lwx");if(old)old.remove();
+    const d=document.createElement("div");d.className="lwx";
+    d.innerHTML='<h4>Forecast now: '+best+'</h4><p class="lwn"><b>'+Math.round(j.current.temperature_2m)+'°C</b> <span>'+code(j.current.weather_code)+'</span></p><ul class="lwl">'+
+      j.daily.time.map((t,i)=>'<li><b>'+new Date(t+"T00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric"})+'</b><span>'+Math.round(j.daily.temperature_2m_min[i])+'° to '+Math.round(j.daily.temperature_2m_max[i])+'°</span><em>'+code(j.daily.weather_code[i])+'</em></li>').join("")+
+      '</ul><small>Live forecast for the next 5 days from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>. The numbers above are typical for your dates.</small>';
+    wx.appendChild(d);
+    try{localize(d);}catch(e){}
+  }
+  const css=document.createElement("style");css.textContent=`.lwx{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}.lwx h4{margin:0 0 4px;font-size:16px}.lwn{margin:0 0 6px;font-size:15px}.lwn b{font-family:var(--display);font-size:28px;color:var(--accent);margin-right:6px;font-weight:400}.lwl{list-style:none;margin:6px 0 4px;padding:0;display:grid;gap:3px;font-size:14px}.lwl li{display:grid;grid-template-columns:62px 1fr auto;gap:8px;align-items:baseline}.lwl em{font-style:normal;color:var(--muted)}.lwx small{display:block;color:var(--muted);font-size:12px}.lwx a{color:var(--accent)}`;document.head.appendChild(css);
+  const _r=render;render=function(){_r();setTimeout(()=>{show().catch(()=>{});},60);};
+  show().catch(()=>{});
 })();
 </script>
 </body>
