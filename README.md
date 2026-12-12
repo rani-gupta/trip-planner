@@ -48,3 +48,5 @@ The music button plays short clips of tracks from [Pixabay Music](https://pixaba
 - "Send on WhatsApp" and "Copy link" on a postcard send a link that carries the postcard inside it (no database). Anyone with the link can read it.
 
 - Activity cards show a photo from Wikimedia Commons (credit on each photo); a few with no suitable photo keep the drawing.
+
+- The trip banner is a train window view of the chosen state.
