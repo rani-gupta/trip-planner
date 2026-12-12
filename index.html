@@ -2902,6 +2902,121 @@ window.__TUNES={
   Object.assign(HIT,{"# days to go":"# दिन बाकी"});
   try{localize();}catch(e){}
 })();
+
+/* ---------- github.io extras, part 7: welcome screen (Jaipur theme), first visit only ---------- */
+(function(){
+  const srcSel=document.getElementById("srcSel");if(!srcSel)return;
+  const store={get:k=>{try{return localStorage.getItem(k);}catch(e){return null;}},set:(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}}};
+  const setCity=c=>{if(![...srcSel.options].some(o=>o.value===c))return;srcSel.value=c;srcSel.onchange();};
+  // the chosen start city is remembered on this device
+  srcSel.addEventListener("change",()=>store.set("tp-city",srcSel.value));
+  const saved=store.get("tp-city");if(saved&&saved!==state.src)setCity(saved);
+
+  const ART="<rect width=\"300\" height=\"370\" fill=\"#FFD9C9\"/><path d=\"M26 370V150h36v-40h40V76h34l14-26 14 26h34v34h40v40h36v220Z\" fill=\"#E98974\"/>\n    <g fill=\"#FFF1E6\"><path d=\"M38 196.4V175.5a9.5 9.5 0 0 1 19 0V196.4Z\"/><path d=\"M64 196.4V175.5a9.5 9.5 0 0 1 19 0V196.4Z\"/><path d=\"M90 196.4V175.5a9.5 9.5 0 0 1 19 0V196.4Z\"/><path d=\"M116 196.4V175.5a9.5 9.5 0 0 1 19 0V196.4Z\"/><path d=\"M142 196.4V175.5a9.5 9.5 0 0 1 19 0V196.4Z\"/><path d=\"M168 196.4V175.5a9.5 9.5 0 0 1 19 0V196.4Z\"/><path d=\"M194 196.4V175.5a9.5 9.5 0 0 1 19 0V196.4Z\"/><path d=\"M220 196.4V175.5a9.5 9.5 0 0 1 19 0V196.4Z\"/><path d=\"M246 196.4V175.5a9.5 9.5 0 0 1 19 0V196.4Z\"/><path d=\"M38 244.4V223.5a9.5 9.5 0 0 1 19 0V244.4Z\"/><path d=\"M64 244.4V223.5a9.5 9.5 0 0 1 19 0V244.4Z\"/><path d=\"M90 244.4V223.5a9.5 9.5 0 0 1 19 0V244.4Z\"/><path d=\"M116 244.4V223.5a9.5 9.5 0 0 1 19 0V244.4Z\"/><path d=\"M142 244.4V223.5a9.5 9.5 0 0 1 19 0V244.4Z\"/><path d=\"M168 244.4V223.5a9.5 9.5 0 0 1 19 0V244.4Z\"/><path d=\"M194 244.4V223.5a9.5 9.5 0 0 1 19 0V244.4Z\"/><path d=\"M220 244.4V223.5a9.5 9.5 0 0 1 19 0V244.4Z\"/><path d=\"M246 244.4V223.5a9.5 9.5 0 0 1 19 0V244.4Z\"/><path d=\"M38 292.4V271.5a9.5 9.5 0 0 1 19 0V292.4Z\"/><path d=\"M64 292.4V271.5a9.5 9.5 0 0 1 19 0V292.4Z\"/><path d=\"M90 292.4V271.5a9.5 9.5 0 0 1 19 0V292.4Z\"/><path d=\"M116 292.4V271.5a9.5 9.5 0 0 1 19 0V292.4Z\"/><path d=\"M142 292.4V271.5a9.5 9.5 0 0 1 19 0V292.4Z\"/><path d=\"M168 292.4V271.5a9.5 9.5 0 0 1 19 0V292.4Z\"/><path d=\"M194 292.4V271.5a9.5 9.5 0 0 1 19 0V292.4Z\"/><path d=\"M220 292.4V271.5a9.5 9.5 0 0 1 19 0V292.4Z\"/><path d=\"M246 292.4V271.5a9.5 9.5 0 0 1 19 0V292.4Z\"/><path d=\"M38 340.4V319.5a9.5 9.5 0 0 1 19 0V340.4Z\"/><path d=\"M64 340.4V319.5a9.5 9.5 0 0 1 19 0V340.4Z\"/><path d=\"M90 340.4V319.5a9.5 9.5 0 0 1 19 0V340.4Z\"/><path d=\"M116 340.4V319.5a9.5 9.5 0 0 1 19 0V340.4Z\"/><path d=\"M142 340.4V319.5a9.5 9.5 0 0 1 19 0V340.4Z\"/><path d=\"M168 340.4V319.5a9.5 9.5 0 0 1 19 0V340.4Z\"/><path d=\"M194 340.4V319.5a9.5 9.5 0 0 1 19 0V340.4Z\"/><path d=\"M220 340.4V319.5a9.5 9.5 0 0 1 19 0V340.4Z\"/><path d=\"M246 340.4V319.5a9.5 9.5 0 0 1 19 0V340.4Z\"/><path d=\"M79 151.2V132.5a8.5 8.5 0 0 1 17 0V151.2Z\"/><path d=\"M103 151.2V132.5a8.5 8.5 0 0 1 17 0V151.2Z\"/><path d=\"M127 151.2V132.5a8.5 8.5 0 0 1 17 0V151.2Z\"/><path d=\"M151 151.2V132.5a8.5 8.5 0 0 1 17 0V151.2Z\"/><path d=\"M175 151.2V132.5a8.5 8.5 0 0 1 17 0V151.2Z\"/><path d=\"M199 151.2V132.5a8.5 8.5 0 0 1 17 0V151.2Z\"/><path d=\"M120 114V97.5a7.5 7.5 0 0 1 15 0V114Z\"/><path d=\"M142 114V97.5a7.5 7.5 0 0 1 15 0V114Z\"/><path d=\"M164 114V97.5a7.5 7.5 0 0 1 15 0V114Z\"/></g><g class=\"bob\">\n    <path d=\"M96 120C90 36 210 36 204 120L228 256Q200 262 186 236L114 236Q100 262 72 256Z\" fill=\"#F5A400\"/>\n    <circle cx=\"96\" cy=\"170\" r=\"3.2\" fill=\"none\" stroke=\"#FFF3C4\" stroke-width=\"2.4\"/><circle cx=\"90\" cy=\"210\" r=\"3.2\" fill=\"none\" stroke=\"#FFF3C4\" stroke-width=\"2.4\"/><circle cx=\"204\" cy=\"170\" r=\"3.2\" fill=\"none\" stroke=\"#FFF3C4\" stroke-width=\"2.4\"/><circle cx=\"210\" cy=\"210\" r=\"3.2\" fill=\"none\" stroke=\"#FFF3C4\" stroke-width=\"2.4\"/><circle cx=\"100\" cy=\"232\" r=\"3.2\" fill=\"none\" stroke=\"#FFF3C4\" stroke-width=\"2.4\"/><circle cx=\"200\" cy=\"232\" r=\"3.2\" fill=\"none\" stroke=\"#FFF3C4\" stroke-width=\"2.4\"/>\n    <g class=\"\"><path d=\"M122 214H178L236 334Q214 346 193 336Q172 348 150 338Q128 348 107 336Q86 346 64 334Z\" fill=\"#D6246E\"/>\n    <path d=\"M78 306Q150 330 222 306\" fill=\"none\" stroke=\"#FFC233\" stroke-width=\"9\"/><path d=\"M70 322Q150 346 230 322\" fill=\"none\" stroke=\"#12A67E\" stroke-width=\"7\"/>\n    <path d=\"M140 220L118 328M160 220L182 328M150 220V334\" stroke=\"#000\" stroke-opacity=\".12\" stroke-width=\"3\"/>\n    <circle cx=\"132\" cy=\"246\" r=\"3.2\" fill=\"none\" stroke=\"#FFF3C4\" stroke-width=\"2.4\"/><circle cx=\"168\" cy=\"246\" r=\"3.2\" fill=\"none\" stroke=\"#FFF3C4\" stroke-width=\"2.4\"/><circle cx=\"118\" cy=\"272\" r=\"3.2\" fill=\"none\" stroke=\"#FFF3C4\" stroke-width=\"2.4\"/><circle cx=\"150\" cy=\"266\" r=\"3.2\" fill=\"none\" stroke=\"#FFF3C4\" stroke-width=\"2.4\"/><circle cx=\"182\" cy=\"272\" r=\"3.2\" fill=\"none\" stroke=\"#FFF3C4\" stroke-width=\"2.4\"/><circle cx=\"104\" cy=\"292\" r=\"3.2\" fill=\"none\" stroke=\"#FFF3C4\" stroke-width=\"2.4\"/><circle cx=\"136\" cy=\"294\" r=\"3.2\" fill=\"none\" stroke=\"#FFF3C4\" stroke-width=\"2.4\"/><circle cx=\"166\" cy=\"294\" r=\"3.2\" fill=\"none\" stroke=\"#FFF3C4\" stroke-width=\"2.4\"/><circle cx=\"196\" cy=\"292\" r=\"3.2\" fill=\"none\" stroke=\"#FFF3C4\" stroke-width=\"2.4\"/></g>\n    <ellipse cx=\"130\" cy=\"342\" rx=\"13\" ry=\"6\" fill=\"#8E1248\"/><ellipse cx=\"170\" cy=\"342\" rx=\"13\" ry=\"6\" fill=\"#8E1248\"/>\n    <path d=\"M118 170Q150 156 182 170L178 218H122Z\" fill=\"#12A67E\"/><path d=\"M122 214H178\" stroke=\"#FFC233\" stroke-width=\"7\"/>\n    <rect x=\"140\" y=\"146\" width=\"20\" height=\"24\" rx=\"8\" fill=\"#E3A87C\"/>\n    <path d=\"M133 168Q150 190 167 168\" fill=\"none\" stroke=\"#FFC233\" stroke-width=\"5\"/><circle cx=\"150\" cy=\"182\" r=\"5\" fill=\"#FFC233\"/>\n    <ellipse cx=\"150\" cy=\"112\" rx=\"41\" ry=\"45\" fill=\"#F6C69C\"/>\n    <path d=\"M108 114C105 74 128 62 150 66C140 84 126 96 108 114Z M192 114C195 74 172 62 150 66C160 84 174 96 192 114Z\" fill=\"#2E1B3D\"/>\n    <path d=\"M104 118C96 44 204 44 196 118\" fill=\"none\" stroke=\"#F5A400\" stroke-width=\"13\" stroke-linecap=\"round\"/>\n    <path d=\"M108 112C104 56 196 56 192 112\" fill=\"none\" stroke=\"#FFC233\" stroke-width=\"3\" stroke-dasharray=\"2 6\" stroke-linecap=\"round\"/>\n    <path d=\"M150 58V80\" stroke=\"#FFC233\" stroke-width=\"3\"/><circle cx=\"150\" cy=\"83\" r=\"7\" fill=\"#FFC233\"/><circle cx=\"150\" cy=\"83\" r=\"3\" fill=\"#D6246E\"/>\n    <path d=\"M126 101q9-6 18-1M156 100q9-5 18 1\" fill=\"none\" stroke=\"#2E1B3D\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n    <g class=\"eye\"><ellipse cx=\"135\" cy=\"114\" rx=\"6.5\" ry=\"8\" fill=\"#241347\"/><circle cx=\"137\" cy=\"111\" r=\"2.6\" fill=\"#fff\"/></g>\n    <g class=\"eye\"><ellipse cx=\"165\" cy=\"114\" rx=\"6.5\" ry=\"8\" fill=\"#241347\"/><circle cx=\"167\" cy=\"111\" r=\"2.6\" fill=\"#fff\"/></g>\n    <circle cx=\"150\" cy=\"96\" r=\"3\" fill=\"#D6246E\"/>\n    <path d=\"M149 119q-3 8 3 9\" fill=\"none\" stroke=\"#C98B62\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><circle cx=\"143\" cy=\"127\" r=\"5\" fill=\"none\" stroke=\"#FFC233\" stroke-width=\"2\"/>\n    <ellipse cx=\"122\" cy=\"130\" rx=\"8\" ry=\"5\" fill=\"#FF8FB8\" opacity=\".85\"/><ellipse cx=\"178\" cy=\"130\" rx=\"8\" ry=\"5\" fill=\"#FF8FB8\" opacity=\".85\"/>\n    <path class=\"ms\" d=\"M138 137Q150 148 162 137\" fill=\"none\" stroke=\"#8E1248\" stroke-width=\"4\" stroke-linecap=\"round\"/>\n    <path class=\"mo\" d=\"M139 136Q150 140 161 136Q158 152 150 152Q142 152 139 136Z\" fill=\"#8E1248\"/>\n    <g fill=\"#FFC233\"><circle cx=\"108\" cy=\"134\" r=\"6\"/><circle cx=\"108\" cy=\"144\" r=\"4\"/><circle cx=\"192\" cy=\"134\" r=\"6\"/><circle cx=\"192\" cy=\"144\" r=\"4\"/></g>\n    <path d=\"M118 180 C92 205 100 232 138 214\" fill=\"none\" stroke=\"#12A67E\" stroke-width=\"17\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M182 180 C208 205 200 232 162 214\" fill=\"none\" stroke=\"#12A67E\" stroke-width=\"17\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M150 178 C137 190 138 214 144 222 L156 222 C162 214 163 190 150 178Z\" fill=\"#F6C69C\"/><path d=\"M150 182V220\" stroke=\"#D99A70\" stroke-width=\"2\"/><g stroke=\"#FFC233\" stroke-width=\"4\" fill=\"none\"><path d=\"M128 212l8 14M172 212l-8 14\"/></g>\n  </g>";
+  const TEXT={
+    en:{title:"Welcome to Trip Planner",ask:["Khamma Ghani sa!","Welcome to Trip Planner.","Please pick your start city."],said:["Khumma ghunee saa!","Welcome to Trip Planner.","Please pick your start city."],
+        hear:"Tap to hear me",again:"Say it again",skip:"Skip",more:"More cities",go:c=>["Lovely!","Let's plan your trip from "+c+"."]},
+    hi:{title:"ट्रिप प्लानर में आपका स्वागत है",ask:["खम्मा घणी सा!","ट्रिप प्लानर में आपका स्वागत है।","अपना शहर चुनिए।"],
+        hear:"मेरी आवाज़ सुनें",again:"फिर से सुनें",skip:"छोड़ें",more:"और शहर",go:c=>["बढ़िया!",c+" से आपकी यात्रा की योजना बनाते हैं।"]}
+  };
+  const TOP=["Jaipur","Delhi","Mumbai","Ahmedabad","Bengaluru"];
+  const synth=window.speechSynthesis;if(synth)synth.getVoices();
+  const rank=v=>(/natural|neural|online/i.test(v.name)?8:0)+(/google/i.test(v.name)?4:0)+(/neerja|swara|heera|kalpana|veena|lekha|female|zira|samantha|aria|jenny|sonia/i.test(v.name)?3:0)+(/[-_]IN/i.test(v.lang)?2:0);
+
+  const css=document.createElement("style");css.textContent=`
+.wel{position:fixed;inset:0;z-index:10200;overflow:auto;background:#FFE3D6;color:#2A1A6E;display:flex;flex-direction:column;align-items:center;padding:0 16px 24px;transition:opacity .35s}
+.wel.out{opacity:0;pointer-events:none}
+.wel-toran{align-self:stretch;margin:0 -16px;height:64px;flex:none;display:flex;justify-content:space-around;align-items:flex-start;border-top:6px solid #12A67E;overflow:hidden}
+.wel-toran span{display:flex;flex-direction:column;align-items:center;transform-origin:top center;animation:welsway 3.2s ease-in-out infinite}
+.wel-toran i{width:14px;height:14px;border-radius:50%;margin-top:-2px;background:radial-gradient(circle,#FF8A1E 25%,#FFC233 30% 100%)}
+.wel-toran i:nth-child(even){background:radial-gradient(circle,#FFC233 25%,#FF8A1E 30% 100%)}
+.wel-toran b{width:11px;height:17px;background:#12A67E;border-radius:0 80% 0 80%;transform:rotate(45deg);margin-top:2px}
+@keyframes welsway{50%{transform:rotate(4deg)}}
+.wel-tools{align-self:flex-end;display:flex;gap:8px}
+.wel-tools button{border:2px solid #2A1A6E;background:transparent;color:#2A1A6E;border-radius:999px;padding:4px 14px;font:700 14px var(--body);cursor:pointer}
+.wel h2{font:400 clamp(28px,6vw,50px)/1.2 var(--display);margin:4px 0 12px;text-align:center;color:#8E1248}
+.wel-stage{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;max-width:880px}
+.wel-art{width:min(230px,56vw,28vh);min-width:150px;height:auto;flex:none;border-radius:999px 999px 20px 20px;border:6px solid #D6246E;box-shadow:0 14px 34px rgba(142,18,72,.25)}
+.wel-panel{width:100%;max-width:500px;text-align:center}
+.wel-bubble{background:#FFF9F0;border-radius:20px;padding:12px 16px;min-height:86px;display:flex;align-items:center;justify-content:center;font:400 20px/1.4 var(--display)}
+.wel-hear{margin:12px 0 2px;border:0;border-radius:999px;background:#D6246E;color:#fff;font:800 17px var(--body);padding:11px 24px;box-shadow:0 5px 0 #8E1248;cursor:pointer}
+.wel-cities{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin-top:14px}
+.wel-cities button,.wel-cities select{border:0;border-radius:999px;background:#2A1A6E;color:#fff;font:800 15px var(--body);padding:9px 18px;cursor:pointer}
+.wel-cities select{background:#fff;color:#2A1A6E;border:2px solid #2A1A6E}
+.wel button:focus-visible,.wel select:focus-visible{outline:3px solid #2A1A6E;outline-offset:3px}
+.wel .wave{transform-origin:184px 196px;animation:welwave 2s ease-in-out infinite}@keyframes welwave{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(12deg)}}
+.wel .bob{animation:welbob 3.4s ease-in-out infinite}@keyframes welbob{50%{transform:translateY(-4px)}}
+.wel .eye{transform-box:fill-box;transform-origin:center;animation:welblink 4.4s infinite}@keyframes welblink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.wel .mo{display:none;transform-box:fill-box;transform-origin:center top}
+.wel.talking .ms{display:none}.wel.talking .mo{display:block;animation:weltalk .34s ease-in-out infinite alternate}@keyframes weltalk{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
+.brand{cursor:pointer}
+@media(min-width:720px){.wel-stage{flex-direction:row;gap:30px}.wel-art{width:300px}}
+@media(prefers-reduced-motion:reduce){.wel *{animation:none!important}}`;
+  document.head.appendChild(css);
+
+  let el=null,run=0,typing,hush,leave,inerted=[];
+  const lang=()=>state.lang==="hi"?"hi":"en";
+  const name=c=>lang()==="hi"&&HI[c]?HI[c]:c;
+  const q=s=>el&&el.querySelector(s);
+  const talking=on=>{if(el)el.classList.toggle("talking",on);};
+  function type(text){clearInterval(typing);const b=q(".wel-bubble");if(!b)return;
+    if(matchMedia("(prefers-reduced-motion: reduce)").matches||!window.Intl||!Intl.Segmenter){b.textContent=text;return;}
+    const chars=[...new Intl.Segmenter().segment(text)].map(x=>x.segment);let i=0;b.textContent="";
+    typing=setInterval(()=>{b.textContent+=chars[i++];if(i>=chars.length)clearInterval(typing);},34);}
+  // browsers only allow sound after a tap, so aloud is used from button presses only
+  function say(shown,spoken,aloud){
+    const mine=++run,text=shown.join(" ");type(text);clearTimeout(hush);talking(true);hush=setTimeout(()=>talking(false),text.length*38);
+    if(!aloud||!synth)return;synth.cancel();
+    const l=lang(),voice=synth.getVoices().filter(v=>v.lang.toLowerCase().startsWith(l)).sort((a,b)=>rank(b)-rank(a))[0];
+    if(!voice&&synth.getVoices().length)return;
+    let i=0;(function next(){
+      if(mine!==run||i>=spoken.length)return;
+      const u=new SpeechSynthesisUtterance(spoken[i++]);if(voice){u.voice=voice;u.lang=voice.lang;}else u.lang=l==="hi"?"hi-IN":"en-IN";u.pitch=1.05;u.rate=.9;
+      u.onstart=()=>{clearTimeout(hush);talking(true);};u.onend=u.onerror=()=>{talking(false);setTimeout(next,220);};
+      synth.speak(u);
+    })();
+  }
+  function draw(){
+    const t=TEXT[lang()];
+    q("h2").textContent=t.title;q(".wel-skip").textContent=t.skip;q(".wel-lang").textContent=lang()==="hi"?"EN":"हिं";q(".wel-hear").textContent=t.hear;
+    const box=q(".wel-cities");box.innerHTML="";
+    TOP.forEach(c=>{const b=document.createElement("button");b.type="button";b.textContent=name(c);b.onclick=()=>pick(c);box.appendChild(b);});
+    const s=document.createElement("select");s.setAttribute("aria-label",t.more);
+    s.add(new Option(t.more,""));[...srcSel.options].map(o=>o.value).filter(c=>!TOP.includes(c)).forEach(c=>s.add(new Option(name(c),c)));
+    s.onchange=()=>{if(s.value)pick(s.value);};box.appendChild(s);
+  }
+  function pick(c){
+    setCity(c);store.set("tp-city",c);store.set("tp-welcomed","1");
+    const line=TEXT[lang()].go(name(c));say(line,line,true);
+    clearTimeout(leave);leave=setTimeout(()=>close(false),2600);
+  }
+  function close(quiet){
+    if(!el)return;const o=el;el=null;run++;clearTimeout(leave);clearInterval(typing);clearTimeout(hush);store.set("tp-welcomed","1");
+    if(quiet&&synth)synth.cancel();
+    inerted.forEach(x=>x.inert=false);inerted=[];document.body.style.overflow="";
+    o.classList.add("out");setTimeout(()=>o.remove(),360);
+  }
+  function open(){
+    if(el)return;
+    el=document.createElement("div");el.className="wel";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","Welcome to Trip Planner");
+    let toran="";for(let i=0;i<13;i++)toran+='<span style="animation-delay:'+(-i*.35)+'s">'+"<i></i>".repeat(i%2?2:4)+"<b></b></span>";
+    el.innerHTML='<div class="wel-toran" aria-hidden="true">'+toran+'</div><div class="wel-tools"><button type="button" class="wel-lang"></button><button type="button" class="wel-skip"></button></div><h2></h2>'+
+      '<div class="wel-stage"><svg class="wel-art" viewBox="0 0 300 370" role="img" aria-label="A girl in a Rajasthani lehenga greeting with folded hands">'+ART+'</svg>'+
+      '<div class="wel-panel"><div class="wel-bubble" aria-live="polite"></div><button type="button" class="wel-hear"></button><div class="wel-cities"></div></div></div>';
+    inerted=[...document.body.children].filter(x=>!x.inert&&!/^(SCRIPT|STYLE)$/.test(x.tagName));inerted.forEach(x=>x.inert=true);
+    document.body.appendChild(el);document.body.style.overflow="hidden";
+    draw();
+    q(".wel-hear").onclick=()=>{const t=TEXT[lang()];say(t.ask,t.said||t.ask,true);q(".wel-hear").textContent=t.again;};
+    q(".wel-skip").onclick=()=>close(true);
+    q(".wel-lang").onclick=()=>{run++;if(synth)synth.cancel();document.getElementById("langBtn").click();draw();say(TEXT[lang()].ask,[],false);};
+    el.addEventListener("keydown",e=>{if(e.key==="Escape")close(true);});
+    q(".wel-hear").focus();
+    say(TEXT[lang()].ask,[],false);
+  }
+  const brand=document.querySelector(".brand");
+  if(brand){brand.setAttribute("role","button");brand.tabIndex=0;brand.title="Show the welcome screen";brand.onclick=open;brand.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}};}
+  if(!store.get("tp-welcomed")||/[?&]welcome\b/.test(location.search))open();
+})();
 </script>
 </body>
 </html>
