@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-label="Smiling map pin on a dotted route">
+<rect width="240" height="240" rx="56" fill="#FFC233"/>
+<path d="M28 204 C60 176 84 222 120 198 C150 178 180 214 212 182" fill="none" stroke="#2A1A6E" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 18"/>
+<ellipse cx="120" cy="196" rx="30" ry="7" fill="#B97800" opacity=".45"/>
+<path d="M120 192 C96 162 56 134 56 94 C56 58 85 32 120 32 C155 32 184 58 184 94 C184 134 144 162 120 192 Z" fill="#D6246E"/>
+<circle cx="120" cy="94" r="46" fill="#FFF9F0"/>
+<path d="M95 90 Q103 79 111 90 M129 90 Q137 79 145 90" fill="none" stroke="#2A1A6E" stroke-width="6" stroke-linecap="round"/>
+<path d="M103 103 Q120 128 137 103 Z" fill="#2A1A6E" stroke="#2A1A6E" stroke-width="5" stroke-linejoin="round"/>
+<ellipse cx="92" cy="106" rx="8" ry="5" fill="#FF8FB8"/><ellipse cx="148" cy="106" rx="8" ry="5" fill="#FF8FB8"/>
+</svg>

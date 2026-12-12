@@ -26,13 +26,13 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-off
 <meta property="og:title" content="Trip Planner">
 <meta property="og:description" content="Plan trips from Jaipur: pick a state, dates, who is going and how you travel, and get day plans, stays, costs, real photos and a route map.">
 <meta property="og:url" content="https://rani-gupta.github.io/trip-planner/">
-<meta property="og:image" content="https://rani-gupta.github.io/trip-planner/preview.png">
+<meta property="og:image" content="https://rani-gupta.github.io/trip-planner/preview.png?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#4B2BB5">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" crossorigin="anonymous">
 </head>
@@ -2815,6 +2815,15 @@ window.__TUNES={
   const css=document.createElement("style");css.textContent=`.lwx{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}.lwx h4{margin:0 0 4px;font-size:16px}.lwn{margin:0 0 6px;font-size:15px}.lwn b{font-family:var(--display);font-size:28px;color:var(--accent);margin-right:6px;font-weight:400}.lwl{list-style:none;margin:6px 0 4px;padding:0;display:grid;gap:3px;font-size:14px}.lwl li{display:grid;grid-template-columns:62px 1fr auto;gap:8px;align-items:baseline}.lwl em{font-style:normal;color:var(--muted)}.lwx small{display:block;color:var(--muted);font-size:12px}.lwx a{color:var(--accent)}`;document.head.appendChild(css);
   const _r=render;render=function(){_r();setTimeout(()=>{show().catch(()=>{});},60);};
   show().catch(()=>{});
+})();
+
+/* ---------- github.io extras, part 4: logo in the header ---------- */
+(function(){
+  const h=document.querySelector("h1");if(!h)return;
+  const b=document.createElement("div");b.className="brand";
+  b.innerHTML='<img src="icon.svg" width="48" height="48" alt=""><span>Trip Planner</span>';
+  h.insertAdjacentElement("beforebegin",b);
+  const css=document.createElement("style");css.textContent=`.brand{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-family:var(--display);font-size:22px}.brand img{display:block;border-radius:12px;box-shadow:0 4px 10px rgba(20,10,60,.25)}.hero-center .brand,header.center .brand{justify-content:center}`;document.head.appendChild(css);
 })();
 </script>
 </body>
