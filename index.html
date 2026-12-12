@@ -3071,8 +3071,10 @@ html body h1{background-image:linear-gradient(90deg,#8E1248,#D6246E 55%,#8E1248)
     stub[0].textContent=new Date(2026,m,1).toLocaleDateString(lang()==="hi"?"hi-IN":"en-IN",{month:"long"})+" "+yr(m);stub[1].textContent=t.stub[0];stub[2].textContent=t.stub[1];
     const box=q(".wel-cities");box.innerHTML="";
     TOP.forEach(c=>{const b=document.createElement("button");b.type="button";b.textContent=name(c);if(c===state.src)b.className="on";b.onclick=()=>pick(c);box.appendChild(b);});
-    const mb=document.createElement("button"),other=!TOP.includes(state.src);mb.type="button";mb.className="wel-more"+(other?" on":"");mb.setAttribute("aria-haspopup","dialog");
-    mb.textContent=(other?name(state.src):t.more)+" ▾";mb.onclick=()=>window.__cityBoard(mb,c=>{box.querySelectorAll(".on").forEach(x=>x.classList.remove("on"));mb.textContent=name(c)+" ▾";mb.classList.add("on");pick(c);});box.appendChild(mb);
+    const s=document.createElement("select");s.setAttribute("aria-label",t.more);
+    s.add(new Option(t.more,""));[...srcSel.options].map(o=>o.value).filter(c=>!TOP.includes(c)).forEach(c=>s.add(new Option(name(c),c)));
+    if(!TOP.includes(state.src)){s.value=state.src;s.className="on";}
+    s.onchange=()=>{if(s.value)pick(s.value);};box.appendChild(s);
   }
   function pick(c){
     setCity(c);store.set("tp-city",c);store.set("tp-welcomed","1");
@@ -3774,8 +3776,6 @@ html body .hero .cap{flex:0 0 auto;padding:0 16px!important;margin:0!important;m
 .stn.on{background:#FFF4ED;box-shadow:0 4px 0 #D9A52E;border-color:#D9A52E;color:#6E1239}
 .stn.on::before{content:"";position:absolute;top:5px;left:6px;width:9px;height:9px;border-radius:50%;background:#1E9E62;box-shadow:0 0 0 3px rgba(30,158,98,.25)}
 .stn-veil button:focus-visible,.stn-btn:focus-visible{outline:3px solid #2F8FE0;outline-offset:2px}
-.wel-cities .wel-more{border-style:dashed}
-.wel-cities .wel-more.on{border-style:solid}
 @media(prefers-reduced-motion:reduce){.stn-pop{animation:none}}`;
   document.head.appendChild(css);
   sync();
