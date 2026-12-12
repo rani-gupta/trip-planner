@@ -30,7 +30,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-off
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#A81F5C">
+<meta name="theme-color" content="#4B2BB5">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -838,7 +838,7 @@ const TENT_PP=12000;
 const HOME=t=>({title:"Back home",items:[[t||"Morning","Arrive Jaipur","Rest day before New Year."]],stay:""});
 
 const TRIPS=[
-{id:"kutch",name:"Kutch + Ahmedabad",region:"Gujarat",color:"#A81F5C",soft:"#FCE7EC",sw:"linear-gradient(160deg,#160D47,#6A4FC0 60%,#EEEAFB 60%)",mode:"train",from:23800,
+{id:"kutch",name:"Kutch + Ahmedabad",region:"Gujarat",color:"#4B2BB5",soft:"#EEE9FD",sw:"linear-gradient(160deg,#160D47,#6A4FC0 60%,#EEEAFB 60%)",mode:"train",from:23800,
  why:"Gujarat is too big for five days, so this route stays in one corner: Kutch for the White Rann, the mirror palace and craft villages, plus one full day in Ahmedabad. Somnath is about 400 km south of Bhuj, so it has its own trip.",
  book:["Ala Hazrat 14311 is waitlisted (3A WL14 on 9 Dec): book now or fly to Ahmedabad","Train 12982 home from Asarva (seats available on 9 Dec)","White Rann stay near Dhordo (hut or Tent City)","White Rann permit online","A cab in Bhuj for two days, price fixed first"],
  variants:[
@@ -875,7 +875,7 @@ const TRIPS=[
    HOME()
   ]}
  ]},
-{id:"ayodhya",name:"Ayodhya + Prayagraj",region:"Uttar Pradesh",color:"#C2410C",soft:"#FFEEDF",sw:"linear-gradient(170deg,#FF9F1C,#D6246E 62%,#6E1239 62%)",mode:"train",from:25400,
+{id:"ayodhya",name:"Ayodhya + Prayagraj",region:"Uttar Pradesh",color:"#C2410C",soft:"#FFEEDF",sw:"linear-gradient(170deg,#FF9F1C,#D6246E 62%,#2A1A6E 62%)",mode:"train",from:25400,
  why:"Ram Mandir and the Saryu ghats, then the Sangam at Prayagraj. The cheapest big trip, done in four days. Winter fog often makes these trains late, so keep the last evening free.",
  book:["Marudhar Express to Ayodhya","Train 12987 home from Prayagraj","Cab Ayodhya to Prayagraj (163 km)","Hotels in both cities"],
  variants:[
@@ -1142,8 +1142,8 @@ function scene(id){
     s+=`<circle class="rise" cx="610" cy="78" r="52" fill="#FFF4D6" opacity=".15"/><circle class="rise" cx="610" cy="78" r="32" fill="#FFF4D6"/>`;
     s+=`<path d="M0 172 Q400 158 800 176 L800 260 L0 260Z" fill="#EEEAFB"/>`;
     for(let r=0;r<4;r++){const y=192+r*18;let d=`M0 ${y}`;for(let x=40;x<=800;x+=40)d+=` L${x} ${y+((x/40)%2?6:-6)}`;s+=`<path d="${d}" stroke="#CFC6F0" fill="none" stroke-width="1.2"/>`;}
-    [90,138,182].forEach((x,i)=>{s+=`<g transform="translate(${x},${150+i*2})"><rect x="-14" y="0" width="28" height="20" fill="#B9A6E8"/><path d="M-19 2 L0 -17 L19 2Z" fill="#3C2A85"/><rect x="-4" y="8" width="8" height="12" fill="#6E1239"/></g>`;});
-    s+=`<g transform="translate(0,182)"><g class="walk">${[0,14].map(o=>`<g transform="translate(${o},0)"><circle cx="0" cy="-14" r="3.5" fill="#6E1239"/><rect x="-3" y="-10" width="6" height="12" rx="2" fill="#D6246E"/></g>`).join("")}</g></g>`;
+    [90,138,182].forEach((x,i)=>{s+=`<g transform="translate(${x},${150+i*2})"><rect x="-14" y="0" width="28" height="20" fill="#B9A6E8"/><path d="M-19 2 L0 -17 L19 2Z" fill="#3C2A85"/><rect x="-4" y="8" width="8" height="12" fill="#2A1A6E"/></g>`;});
+    s+=`<g transform="translate(0,182)"><g class="walk">${[0,14].map(o=>`<g transform="translate(${o},0)"><circle cx="0" cy="-14" r="3.5" fill="#2A1A6E"/><rect x="-3" y="-10" width="6" height="12" rx="2" fill="#D6246E"/></g>`).join("")}</g></g>`;
   }else if(id==="somnath"){
     s+=grad("#FF8A5B","#FFD27A");
     s+=`<circle class="rise" cx="300" cy="160" r="46" fill="#FFF1C2"/>`;
@@ -1155,7 +1155,7 @@ function scene(id){
     s+=grad("#FFB020","#D6246E")+stars(12,60);
     s+=`<g fill="#4A1240"><rect x="250" y="132" width="300" height="56"/><path d="M360 134 Q400 24 440 134Z"/><path d="M280 140 Q305 82 330 140Z"/><path d="M470 140 Q495 82 520 140Z"/><rect x="236" y="120" width="328" height="14"/></g>`;
     s+=`<line x1="400" y1="36" x2="400" y2="14" stroke="#4A1240" stroke-width="2"/><path class="bob" d="M400 14 L422 20 L400 26Z" fill="#F2A20C"/>`;
-    s+=`<rect y="188" width="800" height="72" fill="#6E1239"/>`;
+    s+=`<rect y="188" width="800" height="72" fill="#2A1A6E"/>`;
     let d="";for(let i=0;i<16;i++){const x=40+i*48+(i%3)*9,y=204+(i%4)*12;d+=`<g transform="translate(${x},${y})"><path d="M-7 0 Q0 7 7 0Z" fill="#C2410C"/><ellipse class="flick" style="animation-delay:${(i%5)*.15}s" cx="0" cy="-4" rx="2.6" ry="5" fill="#FFD36E"/></g>`;}
     s+=`<g class="drift">${d}</g>`;
   }else if(id==="mewar"){
@@ -1225,9 +1225,9 @@ function scene(id){
   }
   return `<svg viewBox="0 0 800 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${s}</svg>`;
 }
-const VEH={train:`<svg viewBox="0 0 44 34"><rect x="2" y="6" width="38" height="18" rx="5" fill="var(--accent)"/><rect x="7" y="10" width="8" height="7" rx="1" fill="#fff"/><rect x="18" y="10" width="8" height="7" rx="1" fill="#fff"/><rect x="29" y="10" width="8" height="7" rx="1" fill="#fff"/><circle cx="12" cy="27" r="4" fill="#3A1526"/><circle cx="31" cy="27" r="4" fill="#3A1526"/></svg>`,
+const VEH={train:`<svg viewBox="0 0 44 34"><rect x="2" y="6" width="38" height="18" rx="5" fill="var(--accent)"/><rect x="7" y="10" width="8" height="7" rx="1" fill="#fff"/><rect x="18" y="10" width="8" height="7" rx="1" fill="#fff"/><rect x="29" y="10" width="8" height="7" rx="1" fill="#fff"/><circle cx="12" cy="27" r="4" fill="#211A3D"/><circle cx="31" cy="27" r="4" fill="#211A3D"/></svg>`,
 flight:`<svg viewBox="0 0 44 34"><path d="M2 18 L16 16 L24 4 H28 L24 16 L38 15 Q43 17 38 19 L24 19 L28 30 H24 L16 20 L2 19Z" fill="var(--accent)"/></svg>`,
-car:`<svg viewBox="0 0 44 34"><path d="M4 22 V16 L11 8 H30 L38 16 V22Z" fill="var(--accent)"/><path d="M13 10 H22 V16 H8Z M24 10 H29 L35 16 H24Z" fill="#fff"/><circle cx="13" cy="25" r="5" fill="#3A1526"/><circle cx="31" cy="25" r="5" fill="#3A1526"/></svg>`};
+car:`<svg viewBox="0 0 44 34"><path d="M4 22 V16 L11 8 H30 L38 16 V22Z" fill="var(--accent)"/><path d="M13 10 H22 V16 H8Z M24 10 H29 L35 16 H24Z" fill="#fff"/><circle cx="13" cy="25" r="5" fill="#211A3D"/><circle cx="31" cy="25" r="5" fill="#211A3D"/></svg>`};
 
 /* ---------- render ---------- */
 const $=id=>document.getElementById(id);
@@ -1458,7 +1458,7 @@ let shownCost=0;
 function countUp(el,to){if(matchMedia("(prefers-reduced-motion: reduce)").matches){el.textContent=rs(to);shownCost=to;return;}const from=shownCost,t0=performance.now();shownCost=to;
   (function f(now){const k=Math.min(1,(now-t0)/600),e=1-Math.pow(1-k,3);el.textContent=rs(Math.round(from+(to-from)*e));if(k<1)requestAnimationFrame(f);})(t0);}
 
-const STATES=[["Gujarat","#A81F5C","December is peak season: the White Rann is fully white, days 25 to 28°C, cold nights in Kutch."],["Uttar Pradesh","#C2410C","December is cold (about 7 to 20°C) with morning fog that delays trains. Pack warm layers."],["Rajasthan","#B0175A","December is ideal: sunny days, cool evenings, desert nights near 5°C."]];
+const STATES=[["Gujarat","#4B2BB5","December is peak season: the White Rann is fully white, days 25 to 28°C, cold nights in Kutch."],["Uttar Pradesh","#C2410C","December is cold (about 7 to 20°C) with morning fog that delays trains. Pack warm layers."],["Rajasthan","#B0175A","December is ideal: sunny days, cool evenings, desert nights near 5°C."]];
 const SEASON={kutch:"Best month: Rann Utsav on",somnath:"Pleasant by the sea",ayodhya:"Cold, foggy mornings",mewar:"Ideal lake weather",jaisalmer:"Peak desert season",jodhpur:"Ideal, sunny days"};
 const stateOf=t=>t.region==="Rajasthan by car"?"Rajasthan":t.region;
 function fitFor(t){const L=state.endSet?state.end-state.start+1:0;const r=pick(t,state.start,state.mode,L);if(r.ok)return {ok:1,txt:`Fits: ${r.v.len+r.extra} days by ${state.mode}`};
@@ -1861,7 +1861,7 @@ const MORE=[
  ["Haridwar + Rishikesh","4 days","Train 19609, 21:50 to 08:30 (Mon, Thu, Sat)","₹15,000","Ganga aarti, rafting, cold weather","#0E8C88"],
  ["Agra + Mathura, Vrindavan","3 days","Car or train, about 240 km to Agra","₹12,000","Taj Mahal and temples; very crowded at year-end","#D6246E"],
  ["Ranthambore","2 days","Car or train, about 170 km","₹15,000","Tiger safari; book safari seats first","#B4400E"],
- ["Bundi","2 to 3 days","Car, about 210 km","₹9,000","Quiet stepwells and palace, few crowds","#A81F5C"],
+ ["Bundi","2 to 3 days","Car, about 210 km","₹9,000","Quiet stepwells and palace, few crowds","#4B2BB5"],
  ["Pushkar + Ajmer","2 days","Car or bus, about 145 km","₹7,000","Shortest and cheapest break","#1F5FC9"],
  ["Bikaner","3 days (26 to 28)","Car, about 330 km","₹12,000","Junagarh Fort, Karni Mata at Deshnok, camel ride","#A86200"]
 ];
@@ -1881,8 +1881,8 @@ const CITIES=[
  ["Jodhpur","jodhpur","jodhpur","Umaid Bhawan Palace hotel; Pal Haveli","Janta Sweet Home mirchi vada, Gypsy Dining Hall, Indique, Mishrilal lassi, Omelette Shop"]
 ];
 const TIPS=[
- ["Trains and fog","#A81F5C",["Christmas week fills early. Check seats tonight or tomorrow.","If waitlisted, try Tatkal. It opens one day before the train leaves its starting station: AC at 10:00, sleeper at 11:00.","December fog can delay northern trains by hours, so keep the morning of 30 Dec free.","Confirm every train time on IRCTC before paying."]],
- ["White Rann and Kutch","#6E1239",["A permit is needed to enter the White Rann; buy it online and carry photo ID.","Tent City in peak dates adds ₹4,000 a person to the ₹6,300 base (non-AC cottage), plus 18% GST. A village hut at about ₹6,000 a room saves around ₹18,000 for two.","Nights near the salt drop to about 7°C; bring a warm jacket.","Smritivan museum is closed on Mondays. Aina Mahal is listed as closed on Thursdays."]],
+ ["Trains and fog","#4B2BB5",["Christmas week fills early. Check seats tonight or tomorrow.","If waitlisted, try Tatkal. It opens one day before the train leaves its starting station: AC at 10:00, sleeper at 11:00.","December fog can delay northern trains by hours, so keep the morning of 30 Dec free.","Confirm every train time on IRCTC before paying."]],
+ ["White Rann and Kutch","#2A1A6E",["A permit is needed to enter the White Rann; buy it online and carry photo ID.","Tent City in peak dates adds ₹4,000 a person to the ₹6,300 base (non-AC cottage), plus 18% GST. A village hut at about ₹6,000 a room saves around ₹18,000 for two.","Nights near the salt drop to about 7°C; bring a warm jacket.","Smritivan museum is closed on Mondays. Aina Mahal is listed as closed on Thursdays."]],
  ["Ahmedabad","#0E8C88",["Sabarmati Ashram is being restored, so some buildings may be closed.","Sidi Saiyyed Mosque is free, 7:00 to 18:00. Adalaj Stepwell closes at 18:00.","Manek Chowk's food stalls open around 20:00."]],
  ["Somnath","#0B7C78",["Leave phones and bags in the temple lockers.","Shree Somnath Trust runs guest houses and a low-cost dormitory; book through the Trust.","Four nights on trains is tiring; add one hotel night if you can."]],
  ["Ayodhya and Prayagraj","#C2410C",["Expect big holiday crowds; reach Ram Mandir early.","General darshan is free, roughly 7:00 to 21:00 with a midday break. Timings vary by source.","Aarti passes are free and limited. Anyone selling a VIP pass is a scam.","Other trains home from Prayagraj: 12307 (12:20 to 23:35) or overnight 12403 (23:05 to 12:20).","Fifth day option: go on to Varanasi (about 3 h) for the Ganga aarti, home on 30 Dec."]],
@@ -1890,10 +1890,10 @@ const TIPS=[
  ["Udaipur, Jaisalmer, Jodhpur","#A86200",["Udaipur fills up in Christmas week; book rooms with free cancellation now.","Ranakpur temple admits visitors 12:00 to 17:00.","Hostels (Zostel, Moustache, goSTOPS and others) have dorm beds in Udaipur, Jaisalmer, Jodhpur and Pushkar."]],
  ["Flights","#1F5FC9",["Direct from Jaipur: Ahmedabad (about 1 h 35 min), Udaipur (about 1 h), Jaisalmer (about 1 h 45 min, check winter schedule).","Ayodhya and Prayagraj need a change of plane right now.","New Year week fares can be double; book early or take the train."]]
 ];
-const BOOK_ALL=[["Before you book","#A81F5C",["Choose the trip and start day","Check train seats or flight fares for your dates","Book rooms with free cancellation"]]];
+const BOOK_ALL=[["Before you book","#4B2BB5",["Choose the trip and start day","Check train seats or flight fares for your dates","Book rooms with free cancellation"]]];
 const PACK=["Photo ID for everyone","Warm jacket and layers (desert and hill nights are cold)","Slip-on shoes for temples and forts","Regular medicines","Power bank and chargers","Some cash for small shops and autos","Sunglasses and sunscreen for the salt and sand","Home food for train journeys"];
 const SOURCES=[
- ["Trains","#A81F5C",[["Jaipur to Bhuj trains","https://www.ixigo.com/by-train-rail/jaipur-to-bhuj-by-train"],["Bhuj–Ahmedabad Namo Bharat","https://en.wikipedia.org/wiki/Ahmedabad%E2%80%93Bhuj_Namo_Bharat_Rapid_Rail"],["Jaipur to Ahmedabad trains","https://www.makemytrip.com/railways/jaipur-ahmedabad-train-tickets.html"],["Ahmedabad to Veraval trains","https://www.confirmtkt.com/trains/ahmedabad-to-veraval-train-tickets"],["Jaipur to Ayodhya trains","https://www.confirmtkt.com/trains/jaipur-to-ayodhya-train-tickets"],["Prayagraj to Jaipur trains","https://www.confirmtkt.com/trains/prayagraj-to-jaipur-train-tickets"],["Ala Hazrat 14312 schedule","https://etrain.info/train/Ala-Hazrat-Exp-14312/schedule"],["Jaipur to Jaisalmer trains","https://amp.erail.in/trains-between-stations/jaipur-JP/jaisalmer-JSM"],["Jaipur to Haridwar trains","https://www.ixigo.com/by-train-rail/jaipur-to-haridwar-by-train"],["IRCTC","https://www.irctc.co.in"]]],
+ ["Trains","#4B2BB5",[["Jaipur to Bhuj trains","https://www.ixigo.com/by-train-rail/jaipur-to-bhuj-by-train"],["Bhuj–Ahmedabad Namo Bharat","https://en.wikipedia.org/wiki/Ahmedabad%E2%80%93Bhuj_Namo_Bharat_Rapid_Rail"],["Jaipur to Ahmedabad trains","https://www.makemytrip.com/railways/jaipur-ahmedabad-train-tickets.html"],["Ahmedabad to Veraval trains","https://www.confirmtkt.com/trains/ahmedabad-to-veraval-train-tickets"],["Jaipur to Ayodhya trains","https://www.confirmtkt.com/trains/jaipur-to-ayodhya-train-tickets"],["Prayagraj to Jaipur trains","https://www.confirmtkt.com/trains/prayagraj-to-jaipur-train-tickets"],["Ala Hazrat 14312 schedule","https://etrain.info/train/Ala-Hazrat-Exp-14312/schedule"],["Jaipur to Jaisalmer trains","https://amp.erail.in/trains-between-stations/jaipur-JP/jaisalmer-JSM"],["Jaipur to Haridwar trains","https://www.ixigo.com/by-train-rail/jaipur-to-haridwar-by-train"],["IRCTC","https://www.irctc.co.in"]]],
  ["Flights","#1F5FC9",[["Jaipur to Ahmedabad","https://www.airindia.com/en-in/book-flights/jaipur-to-ahmedabad-flights"],["Jaipur to Udaipur","https://www.airindia.com/en-in/book-flights/jaipur-to-udaipur-flights"],["Jaipur to Jaisalmer","https://www.flightsfrom.com/JAI-JSA"],["Jaipur to Ayodhya (no direct now)","https://www.flightconnections.com/flights-from-jai-to-ayj"]]],
  ["Road and bus","#B0175A",[["Somnath to Bhuj bus","https://www.abhibus.com/buses/22429/Somnath-Bhuj"],["Ayodhya to Prayagraj","https://www.rome2rio.com/s/Ayodhya-Dham/Prayagraj"],["Chittorgarh to Kumbhalgarh","https://www.rome2rio.com/s/Chittorgarh/Kumbhalgarh"]]],
  ["Places and timings","#0E8C88",[["Smritivan museum","https://gujarattourism.com/kutch-zone/kutch/smritivan.html"],["Aina Mahal","https://incredibleindia.gov.in/en/gujarat/kutch/aina-mahal"],["Rann Utsav Tent City prices","https://www.jastourism.com/location/rann-utsav"],["Ram Mandir darshan","https://ramjanmabhoomi.in/ayodhya/ram-mandir/darshan/"],["Somnath Trust stays","https://somnath.org/pilgrim-facilities"],["Ahmedabad one-day sights","https://traveltriangle.com/blog/places-to-visit-in-ahmedabad-in-1-day/"]]],
@@ -1911,7 +1911,7 @@ function renderViews(){
     const lens=[...new Set(t.variants.map(v=>v.len))].sort().join(" or ");const starts=[...new Set(MODES.flatMap(([m])=>goodStarts(t,m)))].sort((a,b)=>a-b).map(d=>d).join(", ");
     const I=INFO[t.id];return `<tr><td><span class="sw2" style="background:${t.color}"></span><b>${t.name}</b><br><small style="color:var(--muted)">${t.region}</small></td><td class="num">${lens}</td><td>${ms}</td><td class="num">${rs(b.c)}<br><small style="color:var(--muted);font-weight:400">by ${b.v.mode}</small></td><td><span class="risk ${I.risk}">${{low:"Low",med:"Medium",high:"High"}[I.risk]}</span></td><td>${starts?starts+" Dec":"none"}</td><td>${I.best}</td><td><button class="open" data-open="${t.id}">See plan</button></td></tr>`;}).join("");
   const kv=TRIPS[0].variants[0],sv=TRIPS[1].variants[0],PR={K0:rs(costOf(kv,state.people,state.group,false).total),K1:rs(costOf(kv,state.people,state.group,true).total),S0:rs(costOf(sv,state.people,state.group,false).total)};
-  $("gujCards").innerHTML=GUJ.map(([n,r,c,w,id])=>`<div class="card" style="--c:#A81F5C"><h4>${n}</h4><div class="price">${PR[c]||c}</div><div class="meta">${PR[c]?`for your group of ${state.people}`:"rough, no day plan here"}</div><p>${r}</p><p><b>Choose it if:</b> ${w}</p>${id?`<button class="open" data-open="${id}">See plan</button>`:""}</div>`).join("");
+  $("gujCards").innerHTML=GUJ.map(([n,r,c,w,id])=>`<div class="card" style="--c:#4B2BB5"><h4>${n}</h4><div class="price">${PR[c]||c}</div><div class="meta">${PR[c]?`for your group of ${state.people}`:"rough, no day plan here"}</div><p>${r}</p><p><b>Choose it if:</b> ${w}</p>${id?`<button class="open" data-open="${id}">See plan</button>`:""}</div>`).join("");
   $("moreCards").innerHTML=MORE.map(([n,d,h,c,b,col])=>`<div class="card" style="--c:${col}"><h4>${n}</h4><div class="meta">${d}</div><div class="price">${c}</div><p>${h}</p><p><b>Best for:</b> ${b}</p></div>`).join("");
   $("seBody").innerHTML=CITIES.map(([city,tid,key,prem,eat])=>{const S=STAY[key],t=TRIPS.find(x=>x.id===tid),pr=(o,u)=>o.bed?` <small style="color:var(--muted)">about ${rs(o.bed)} a bed</small>`:` <small style="color:var(--muted)">about ${rs(o.r)} ${u}</small>`;
     return `<tr><td><span class="sw2" style="background:${t.color}"></span><b>${city}</b><br><small style="color:var(--muted)">${t.name}</small></td><td>${S.couple.n}${pr(S.couple,"a room")}</td><td>${S.friends.n}${pr(S.friends,"a room for 4")}</td><td>${S.family.n}${pr(S.family,"a room for 3")}</td><td>${prem}</td><td>${eat}</td></tr>`;}).join("");
@@ -1919,7 +1919,7 @@ function renderViews(){
   $("hotCards").innerHTML=Object.keys(TOWN).map(k=>{const h=HOT[k];return `<div class="card"><h4>${TOWN[k]}</h4><div class="meta">Night of ${hd(h).getUTCDate()} ${MON[hd(h).getUTCMonth()]} · price for 2 · rate seen on Booking.com, other sites may differ</div><ul class="hlist">${h.l.map(x=>`<li><div class="hr1"><span>${phWrap(x[0],"hotel",k)}${x[2]?` <small>${x[2]}/10</small>`:""}</span><b>${rs(x[1])}</b></div>${hotLinks(k,x[0])}</li>`).join("")}</ul><div class="btns"><a class="pri" href="${bkUrl(k,state.people,roomsFor(state.people))}" target="_blank" rel="noopener">Prices for ${state.people} on Booking.com</a></div></div>`;}).join("");
   $("tipCards").innerHTML=TIPS.map(([h,c,l])=>`<div class="card" style="--c:${c}"><h4>${h}</h4><ul>${l.map(x=>`<li>${x}</li>`).join("")}</ul></div>`).join("");
   const t=T();
-  $("bookCards").innerHTML=[["Before you book","#A81F5C","all",BOOK_ALL[0][2]],[`For ${t.name}`,t.color,t.id,modeBook(t.book)],["Pack","#0E8C88","pack",PACK],[`${g.label} tips`,"#D6246E","g"+state.group,modeList(g.tips)]].map(([h,c,id,l])=>`<div class="card" style="--c:${c}"><h4>${h}</h4>${chkList(id,l)}</div>`).join("");
+  $("bookCards").innerHTML=[["Before you book","#4B2BB5","all",BOOK_ALL[0][2]],[`For ${t.name}`,t.color,t.id,modeBook(t.book)],["Pack","#0E8C88","pack",PACK],[`${g.label} tips`,"#D6246E","g"+state.group,modeList(g.tips)]].map(([h,c,id,l])=>`<div class="card" style="--c:${c}"><h4>${h}</h4>${chkList(id,l)}</div>`).join("");
   $("srcCards").innerHTML=SOURCES.map(([h,c,l])=>`<div class="card" style="--c:${c}"><h4>${h}</h4><ul>${l.map(([n,u])=>`<li><a href="${u}" target="_blank" rel="noopener">${n}</a></li>`).join("")}</ul></div>`).join("");
 }
 const VIEWS=["plan","compare","stay-eat","tips","book","sources"];
@@ -2095,7 +2095,7 @@ function wxBox(){
   const tr=TRIPS.find(x=>x.id===state.trip),MIN=-2,MAX=34,pc=v=>((v-MIN)/(MAX-MIN)*100).toFixed(1);
   const bar=(lo,hi,c)=>`<div class="wxb"><i style="left:${pc(lo)}%;width:${Math.max(2,pc(hi)-pc(lo))}%;background:${c}"></i></div>`;
   b.innerHTML=`<h3>Weather vs Jaipur</h3>
-   <div class="wxr"><div class="wxh"><b>${tr?tr.name:""}</b><span>${t[0]}–${t[1]}°C</span></div>${bar(t[0],t[1],tr?tr.color:"#A81F5C")}</div>
+   <div class="wxr"><div class="wxh"><b>${tr?tr.name:""}</b><span>${t[0]}–${t[1]}°C</span></div>${bar(t[0],t[1],tr?tr.color:"#4B2BB5")}</div>
    <div class="wxr"><div class="wxh"><b>Jaipur</b><span>${JP[0]}–${JP[1]}°C</span></div>${bar(JP[0],JP[1],"#9aa0b5")}</div>
    <ul class="wxl"><li><b>Days</b> ${dWord(t[1]-JP[1])}</li><li><b>Nights</b> ${dWord(t[0]-JP[0])}</li></ul>
    ${WXNOTE[state.trip]?`<p class="wxn">${WXNOTE[state.trip]}</p>`:""}
@@ -2170,7 +2170,7 @@ const _rWx=render;render=function(){_rWx();wxBox();localize(document.getElementB
   function cl(id){const e=TP[id];if(!e)return null;const lo=P[e[0]][0].slice(),hi=P[e[0]][1].slice();if(TEMP[id]){lo[11]=TEMP[id][0];hi[11]=TEMP[id][1];}return{lo,hi,r:e[1]};}
   const RC=["#E24B4A","#F0997B","#EF9F27","#97C459","#3FB58A","#0F8F6A"];
   const VERD=["Not a good time","Poor time to go","Okay, with some downsides","Good time","Very good time","Best time to go"];
-  const SC=["#A81F5C","#A81F5C","#D4537E","#E8890C","#D85A30","#C2410C","#0F6E56","#0F6E56","#1D9E75","#B0175A","#993C1D","#A81F5C"];
+  const SC=["#4B2BB5","#4B2BB5","#D4537E","#E8890C","#D85A30","#C2410C","#0F6E56","#0F6E56","#1D9E75","#B0175A","#993C1D","#4B2BB5"];
   const NORTH=["ayodhya","agra","pb","uk","mp","vd"],COAST=["kl","goa"];
   const CN={kutch:"White Rann is dry and open only from about October to March",gir:"Gir safari park is closed from mid June to mid October",ranth:"Ranthambore park is closed in the monsoon"};
   function fxOf(id,m){
@@ -2254,7 +2254,7 @@ const _rWx=render;render=function(){_rWx();wxBox();localize(document.getElementB
     const m=state.month,t=[T.lo[m],T.hi[m]],jp=[JPM.lo[m],JPM.hi[m]],tr=TRIPS.find(x=>x.id===state.trip),MIN=-6,MAX=45,pc=v=>((v-MIN)/(MAX-MIN)*100).toFixed(1);
     const bar=(lo,hi,c)=>`<div class="wxb"><i style="left:${pc(lo)}%;width:${Math.max(2,pc(hi)-pc(lo))}%;background:${c}"></i></div>`;
     b.innerHTML=`<h3>Weather vs ${state.src}</h3><p class="wxn" style="margin:0 0 6px"><b>${MF[m]}</b></p>
-     <div class="wxr"><div class="wxh"><b>${tr?tr.name:""}</b><span>${t[0]}–${t[1]}°C</span></div>${bar(t[0],t[1],tr?tr.color:"#A81F5C")}</div>
+     <div class="wxr"><div class="wxh"><b>${tr?tr.name:""}</b><span>${t[0]}–${t[1]}°C</span></div>${bar(t[0],t[1],tr?tr.color:"#4B2BB5")}</div>
      <div class="wxr"><div class="wxh"><b>${state.src}</b><span>${jp[0]}–${jp[1]}°C</span></div>${bar(jp[0],jp[1],"#9aa0b5")}</div>
      <ul class="wxl"><li><b>Days</b> ${dWord(t[1]-jp[1])}</li><li><b>Nights</b> ${dWord(t[0]-jp[0])}</li></ul>
      ${WXNOTE[state.trip]&&[10,11,0,1].includes(m)?`<p class="wxn">${WXNOTE[state.trip]}</p>`:""}
@@ -2471,7 +2471,7 @@ Object.assign(HI,{"Added # so the trains line up.": "ट्रेनें म�
 /* ---------- bus mode ---------- */
 (function(){
   if(!MODES.some(m=>m[0]==="bus"))MODES.splice(1,0,["bus","Bus"]);
-  VEH.bus=`<svg viewBox="0 0 44 34"><rect x="2" y="5" width="40" height="20" rx="5" fill="var(--accent)"/><rect x="6" y="9" width="7" height="7" rx="1" fill="#fff"/><rect x="15" y="9" width="7" height="7" rx="1" fill="#fff"/><rect x="24" y="9" width="7" height="7" rx="1" fill="#fff"/><rect x="33" y="9" width="6" height="12" rx="1" fill="#fff"/><circle cx="12" cy="27" r="4" fill="#3A1526"/><circle cx="32" cy="27" r="4" fill="#3A1526"/></svg>`;
+  VEH.bus=`<svg viewBox="0 0 44 34"><rect x="2" y="5" width="40" height="20" rx="5" fill="var(--accent)"/><rect x="6" y="9" width="7" height="7" rx="1" fill="#fff"/><rect x="15" y="9" width="7" height="7" rx="1" fill="#fff"/><rect x="24" y="9" width="7" height="7" rx="1" fill="#fff"/><rect x="33" y="9" width="6" height="12" rx="1" fill="#fff"/><circle cx="12" cy="27" r="4" fill="#211A3D"/><circle cx="32" cy="27" r="4" fill="#211A3D"/></svg>`;
   LIC.bus=VEH.bus;
   const SL="AC sleeper",NS="Non-AC sleeper",VS="AC seater";
   // to: city name; rb: redBus slug; out/ret: [depart, arrive, duration]; types: [name, fare range]; pp: per person round trip (mid AC fare); overnight: bool
@@ -2580,7 +2580,7 @@ Object.assign(HI,{"Added # so the trains line up.": "ट्रेनें म�
   const lbl=document.createElement("span");lbl.className="mlbl";lbl.setAttribute("role","status");lbl.setAttribute("aria-live","polite");
   const box=document.createElement("div");box.className="mbox";box.appendChild(btn);box.appendChild(lbl);
   const lb=document.getElementById("langBtn"),wrap=document.createElement("div");wrap.className="topctl";lb.parentNode.insertBefore(wrap,lb);wrap.appendChild(box);wrap.appendChild(lb);
-  const css=document.createElement("style");css.textContent=`.top{position:relative}.topctl{order:-1;width:100%;display:flex;justify-content:flex-end;align-items:flex-start;gap:8px;flex-wrap:nowrap}.mbox{position:relative;display:flex;flex-direction:column;align-items:center}.musicbtn{position:relative;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border:1.5px solid rgba(75,43,181,.25);background:rgba(75,43,181,.08);color:#5B4A8C;border-radius:99px;cursor:pointer;transition:background .25s,color .25s,transform .2s}.musicbtn:hover{background:rgba(75,43,181,.14);transform:translateY(-1px)}.musicbtn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}.musicbtn svg{width:17px;height:17px}.musicbtn[aria-pressed=true]{background:linear-gradient(135deg,#A81F5C,#B0175A);color:#fff;border-color:transparent}.musicbtn[aria-pressed=false]::after{content:"";position:absolute;left:8px;right:8px;top:50%;height:2px;background:currentColor;border-radius:2px;transform:rotate(-40deg);opacity:.7}.musicbtn .eq{display:none;position:absolute;right:-3px;bottom:-3px;height:11px;padding:2px 3px;gap:2px;align-items:flex-end;border-radius:99px;background:#B0175A;color:#fff;border:1.5px solid #fff;box-sizing:content-box}.musicbtn[aria-pressed=true] .eq{display:inline-flex}.eq b{width:2px;background:currentColor;border-radius:2px;height:100%;animation:eqb 1s ease-in-out infinite;transform-origin:bottom}.eq b:nth-child(2){animation-delay:-.4s}.eq b:nth-child(3){animation-delay:-.75s}@keyframes eqb{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}.mlbl{position:absolute;top:calc(100% + 3px);right:0;white-space:nowrap;font-size:11px;font-weight:700;line-height:1.2;color:var(--muted)}.musicbtn[aria-pressed=true]+.mlbl{color:var(--accent)}@media (prefers-reduced-motion:reduce){.eq b{animation:none}}.topctl .lang .lo{min-width:38px!important;padding:4px 8px!important;font-size:13px!important}`;document.head.appendChild(css);
+  const css=document.createElement("style");css.textContent=`.top{position:relative}.topctl{order:-1;width:100%;display:flex;justify-content:flex-end;align-items:flex-start;gap:8px;flex-wrap:nowrap}.mbox{position:relative;display:flex;flex-direction:column;align-items:center}.musicbtn{position:relative;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border:1.5px solid rgba(75,43,181,.25);background:rgba(75,43,181,.08);color:#5B4A8C;border-radius:99px;cursor:pointer;transition:background .25s,color .25s,transform .2s}.musicbtn:hover{background:rgba(75,43,181,.14);transform:translateY(-1px)}.musicbtn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}.musicbtn svg{width:17px;height:17px}.musicbtn[aria-pressed=true]{background:linear-gradient(135deg,#4B2BB5,#B0175A);color:#fff;border-color:transparent}.musicbtn[aria-pressed=false]::after{content:"";position:absolute;left:8px;right:8px;top:50%;height:2px;background:currentColor;border-radius:2px;transform:rotate(-40deg);opacity:.7}.musicbtn .eq{display:none;position:absolute;right:-3px;bottom:-3px;height:11px;padding:2px 3px;gap:2px;align-items:flex-end;border-radius:99px;background:#B0175A;color:#fff;border:1.5px solid #fff;box-sizing:content-box}.musicbtn[aria-pressed=true] .eq{display:inline-flex}.eq b{width:2px;background:currentColor;border-radius:2px;height:100%;animation:eqb 1s ease-in-out infinite;transform-origin:bottom}.eq b:nth-child(2){animation-delay:-.4s}.eq b:nth-child(3){animation-delay:-.75s}@keyframes eqb{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}.mlbl{position:absolute;top:calc(100% + 3px);right:0;white-space:nowrap;font-size:11px;font-weight:700;line-height:1.2;color:var(--muted)}.musicbtn[aria-pressed=true]+.mlbl{color:var(--accent)}@media (prefers-reduced-motion:reduce){.eq b{animation:none}}.topctl .lang .lo{min-width:38px!important;padding:4px 8px!important;font-size:13px!important}`;document.head.appendChild(css);
 
   const sn=()=>{try{return stateOf(T());}catch(e){return "Rajasthan";}};
   const list=s=>P[s]||P["Rajasthan"];
@@ -2726,7 +2726,7 @@ window.__TUNES={
     const pts=names.map(n=>LL[n]||LL[n.replace(/^.*\s/,"")]).map((p,i)=>p&&{p,n:names[i],i}).filter(Boolean);
     const key=pts.map(x=>x.n).join(">")+getComputedStyle(document.documentElement).getPropertyValue("--accent");if(key===lastKey)return;lastKey=key;
     layer.clearLayers();box.hidden=pts.length<2;if(box.hidden)return;
-    const acc=getComputedStyle(document.documentElement).getPropertyValue("--accent").trim()||"#A81F5C";
+    const acc=getComputedStyle(document.documentElement).getPropertyValue("--accent").trim()||"#4B2BB5";
     L.polyline(pts.map(x=>x.p),{color:acc,weight:4,opacity:.85,dashArray:"8 8"}).addTo(layer);
     const seen={};pts.forEach((x,k)=>{const id=x.p.join();if(seen[id]){seen[id].n+=", "+(k+1);seen[id].m.setIcon(icon(seen[id].n,seen[id].home));return;}
       const m=L.marker(x.p,{icon:icon(String(k+1),k===0),title:x.n}).bindTooltip(()=>state.lang==="hi"&&HI[x.n]?HI[x.n]:x.n,{direction:"top",offset:[0,-12]}).addTo(layer);seen[id]={m,n:String(k+1),home:k===0};});
@@ -3129,7 +3129,7 @@ header .tabs a[aria-current="page"]{color:#fff}
 .foldbtn{width:30px;height:30px;flex:none;margin-left:8px;display:inline-grid;place-items:center;vertical-align:middle;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--accent);cursor:pointer;padding:0}
 .foldbtn svg{width:16px;height:16px;transition:transform .25s}
 .foldbtn[aria-expanded="false"] svg{transform:rotate(180deg)}
-.foldbtn:focus-visible{outline:3px solid #C62A6B;outline-offset:2px}
+.foldbtn:focus-visible{outline:3px solid #7c5cff;outline-offset:2px}
 .folded{display:none!important}`;document.head.appendChild(css);
   [["states","Show or hide the states"],["tiles","Show or hide the cities"]].forEach(([id,label])=>{
     const list=document.getElementById(id),head=list&&list.previousElementSibling;if(!head||!head.classList.contains("ctl-label"))return;
@@ -3147,13 +3147,20 @@ header .tabs a[aria-current="page"]{color:#fff}
 /* ---------- github.io extras, part 10: solid colour on the chosen state, and a soft pop on selections ---------- */
 (function(){
   const css=document.createElement("style");css.textContent=`
-.states .st[aria-pressed="true"]{background:#8E1248;border-color:#6E1239;color:#fff;box-shadow:0 14px 26px -14px #6E1239}
+.states .st[aria-pressed="true"]{background:color-mix(in srgb,var(--c) 90%,#000);border-color:color-mix(in srgb,var(--c) 70%,#000);color:#fff;box-shadow:0 14px 26px -14px var(--c)}
+.tiles .tile[aria-pressed="true"]{background:color-mix(in srgb,var(--pick,#4B2BB5) 90%,#000);border-color:color-mix(in srgb,var(--pick,#4B2BB5) 70%,#000);box-shadow:0 14px 26px -14px var(--pick,#4B2BB5)}
+.tiles .tile[aria-pressed="true"] .tx,.tiles .tile[aria-pressed="true"] .tx b,.tiles .tile[aria-pressed="true"] .tx small,.tiles .tile[aria-pressed="true"] .ssn,.tiles .tile[aria-pressed="true"] .tmp,.tiles .tile[aria-pressed="true"] .tmp *{color:#fff}
 .states .st[aria-pressed="true"] b,.states .st[aria-pressed="true"] small{color:#fff}
-.states .st[aria-pressed="true"] .fitc{background:#fff;color:#3A1526}
-.states .st[aria-pressed="true"]::after{content:"✓";position:absolute;top:8px;right:10px;width:24px;height:24px;border-radius:50%;background:#fff;color:#3A1526;display:grid;place-items:center;font-weight:800;font-size:15px}
+.states .st[aria-pressed="true"] .fitc{background:#fff;color:#211A3D}
+.states .st[aria-pressed="true"]::after{content:"✓";position:absolute;top:8px;right:10px;width:24px;height:24px;border-radius:50%;background:#fff;color:#211A3D;display:grid;place-items:center;font-weight:800;font-size:15px}
 .popbtn{width:40px;height:40px;flex:none;align-self:flex-start;display:grid;place-items:center;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--accent);cursor:pointer;padding:0}
 .popbtn svg{width:19px;height:19px}.popbtn .off{display:none}.popbtn[aria-pressed="false"] .on{display:none}.popbtn[aria-pressed="false"] .off{display:inline}
-.popbtn:focus-visible{outline:3px solid #C62A6B;outline-offset:2px}`;document.head.appendChild(css);
+.popbtn:focus-visible{outline:3px solid #7c5cff;outline-offset:2px}`;document.head.appendChild(css);
+
+  // the chosen city card takes the chosen state's own colour
+  const states=document.getElementById("states"),tiles=document.getElementById("tiles");
+  if(states&&tiles){const tint=()=>{const c=states.querySelector('[aria-pressed="true"]');if(c)tiles.style.setProperty("--pick",c.style.getPropertyValue("--c"));};
+    new MutationObserver(tint).observe(states,{childList:true,subtree:true,attributes:true,attributeFilter:["aria-pressed"]});tint();}
 
   let on=true;try{on=localStorage.getItem("tp-pop")!=="0";}catch(e){}
   let ac,last=0;
