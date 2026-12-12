@@ -776,7 +776,7 @@ body.anim .items li:nth-child(1){animation-delay:.12s}body.anim .items li:nth-ch
   <div class="cards src" id="srcCards"></div>
 </section>
 
-<footer class="wrap">Train times and opening hours were checked on 8 Dec 2026 from IRCTC listings and tourism sites. Confirm on IRCTC before booking, as December fog delays trains. Costs are rough estimates for travel, rooms for your group, food and tickets; hotel prices rise in New Year week. Hotel and food names are suggestions from listings; check recent reviews and the price for your dates.<br>Music: tracks from <a href="https://pixabay.com/music/" target="_blank" rel="noopener">Pixabay</a> under the Pixabay Content License; Jaisalmer folk recording by <a href="https://freesound.org/people/kevp888/sounds/440769/" target="_blank" rel="noopener">Kevin Luce (kevp888)</a> via Freesound, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, trimmed.</footer>
+<footer class="wrap">Confirm train times and seats on IRCTC before booking, as December fog delays trains. Costs are rough estimates, and hotel prices rise in New Year week. Check recent reviews for hotels and food.<br><a href="credits.html" target="_blank" rel="noopener">Photo and music credits</a></footer>
 
 <script>
 const WD=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
@@ -2746,6 +2746,7 @@ window.__TUNES={
   route.insertAdjacentElement("afterend",box);
   const mcss=document.createElement("style");mcss.textContent=`.tmap{margin:12px 0 4px;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}.tmap-h{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;padding:10px 16px}.tmap-h b{font-size:16px}.tmap-h small{color:var(--muted);font-size:13px}#tmap{height:clamp(260px,42vw,380px);z-index:0}.tpin{width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);display:grid;place-items:center;font:800 12px/1 var(--body)}.tpin.home{background:#1c1740}`;document.head.appendChild(mcss);
   const map=L.map("tmap",{scrollWheelZoom:false,attributionControl:true});
+  mcss.textContent+=".leaflet-container .leaflet-control-attribution{font-size:9px;line-height:1.5;padding:0 4px;background:rgba(255,255,255,.55);color:#555}.leaflet-container .leaflet-control-attribution a{color:inherit}";
   map.attributionControl.setPrefix(false); // drops the Leaflet logo; the OpenStreetMap credit must stay
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:15,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
   const layer=L.layerGroup().addTo(map);let lastKey="";
@@ -3850,6 +3851,8 @@ html body .hero .cap{flex:0 0 auto;padding:0 16px!important;margin:0!important;m
   document.head.appendChild(css);
   sync();
 })();
+Object.assign(HI,{"Confirm train times and seats on IRCTC before booking, as December fog delays trains. Costs are rough estimates, and hotel prices rise in New Year week. Check recent reviews for hotels and food.":"बुक करने से पहले IRCTC पर ट्रेन का समय और सीटें पक्की करें, क्योंकि दिसंबर की धुंध से ट्रेनें लेट होती हैं। खर्च मोटा अनुमान है, और न्यू ईयर हफ़्ते में होटल महँगे होते हैं। होटल और खाने के ताज़ा रिव्यू देखें।","Photo and music credits":"तस्वीरों और संगीत का श्रेय"});
+localize();
 /*food*/
 /* ---------- famous food: hideable cards in the day plan, and a station-by-station pop-up from the train card ---------- */
 (()=>{
@@ -3877,7 +3880,7 @@ html body .hero .cap{flex:0 0 auto;padding:0 16px!important;margin:0!important;m
       if(f[7])t.append(el("p","fd-shop",L("Well-known shop: ","मशहूर दुकान: ")+f[7]));
       li.append(photo(f),t);ol.append(li);});
     // photo licences require a credit, kept on its own page
-    const credit=el("p","fd-cr",L("Check the shop is open before you go. ","जाने से पहले पता कर लें कि दुकान खुली है। ")),link=el("a","",L("Photo credits","तस्वीरों का श्रेय"));
+    const credit=el("p","fd-cr",L("Check the shop is open before you go. ","जाने से पहले पता कर लें कि दुकान खुली है। ")),link=el("a","",L("Photo and music credits","तस्वीरों और संगीत का श्रेय"));
     link.href="credits.html";link.target="_blank";link.rel="noopener";credit.append(link);
     const scroll=el("div","fd-scroll");scroll.append(ol,credit);
     dlg.replaceChildren(head,scroll);dlg.showModal();scroll.scrollTop=0;
