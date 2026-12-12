@@ -34,6 +34,3 @@ The music button plays short clips of tracks from [Pixabay Music](https://pixaba
 - Tapping a place opens photos fetched live from [Wikimedia Commons](https://commons.wikimedia.org/). Each caption names the photographer and licence of that photo.
 - The route map uses [Leaflet](https://leafletjs.com/) with map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. Lines are straight between stops, not the road route.
 
-## How this page is built
-
-The page is generated from the planner sources with `node build.js --site` (and `node build.js` for the single-file claude.ai artifact, which has no live photos or map).
