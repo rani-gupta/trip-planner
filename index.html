@@ -2835,18 +2835,30 @@ window.__TUNES={
     if(view==="r"){map.invalidateSize();map.fitBounds(L.latLngBounds(now.map(x=>x.p)).pad(.2),{maxZoom:9,animate:false});tag();}
   }
   const labels=()=>{openBtn.textContent=L2("View on map","नक्शे पर देखें");shut.textContent=L2("Close map","नक्शा बंद करें");tabs[0].textContent=L2("Drawn map","चित्र वाला नक्शा");tabs[1].textContent=L2("Real map","असली नक्शा");};
-  /* a tied paper roll: the ribbon slips off, then the sheet rolls open the way paper does,
-     stiff to start, running free in the middle and settling flat at the end */
-  function unroll(){
-    const target=view==="a"?anim:real,f=document.createElement("div");f.className="tm-rolls";f.innerHTML='<i class="tm-roll"></i><i class="tm-roll"></i><i class="tm-tie"></i>';
-    stage.appendChild(f);const [l,r,tie]=f.children,go=(el,frames,o)=>el.animate(frames,Object.assign({fill:"both",easing:"linear"},o)),open={duration:2600,delay:850};
-    // [time, how far open] pairs shared by the sheet and both rolls, so they never drift apart
+  /* the guide: a rolled map with a face, in a turban. It hops in, says its line,
+     climbs to the top and lets the sheet fall open the way paper does */
+  const paper=document.createElement("div");paper.className="tm-paper";stage.insertBefore(paper,anim);paper.append(anim,real);
+  const pal=document.createElement("div");pal.className="tm-pal";pal.setAttribute("aria-hidden","true");pal.innerHTML='<svg viewBox="0 0 120 150" width="120" aria-hidden="true"><rect x="28" y="40" width="64" height="88" rx="26" fill="#F1DCA6" stroke="#8C6A3C" stroke-width="3"/><ellipse cx="60" cy="42" rx="32" ry="10" fill="#FFF4D2" stroke="#8C6A3C" stroke-width="3"/><path d="M26 40q0-34 34-34t34 34q-34-12-68 0z" fill="#E8641E"/><path d="M30 30q30-20 60-2M34 20q28-14 52 2" stroke="#FFC93C" stroke-width="4" fill="none"/><circle cx="60" cy="24" r="6" fill="#1F7A8C"/><path d="M60 18q4-16 16-16-2 12-16 16z" fill="#1F7A8C"/><g class="blink"><circle cx="47" cy="74" r="8" fill="#fff" stroke="#3A1526" stroke-width="2"/><circle cx="73" cy="74" r="8" fill="#fff" stroke="#3A1526" stroke-width="2"/><circle cx="49" cy="75" r="3.5" fill="#3A1526"/><circle cx="75" cy="75" r="3.5" fill="#3A1526"/></g><path d="M46 92q14 14 28 0" stroke="#3A1526" stroke-width="3.5" fill="none" stroke-linecap="round"/><rect x="28" y="106" width="64" height="10" fill="#B0175A"/><path d="M48 128v14M72 128v14" stroke="#8C6A3C" stroke-width="6" stroke-linecap="round"/></svg>';stage.appendChild(pal);
+  const look=document.createElement("style");look.textContent=".tm-sheet{background:transparent;overflow:visible;padding:0;width:min(94vw,720px);max-height:100vh;color:#3A1526}.tm-sheet::backdrop{background:rgba(58,21,38,.45)}.tm-shut{margin:0 0 92px auto;box-shadow:0 4px 14px rgba(40,10,20,.35)}.tm-stage{width:min(100%,64vh)}.tm-stage::before,.tm-stage::after{content:'';position:absolute;left:-9px;right:-9px;height:28px;z-index:650;border-radius:14px/999px;background:linear-gradient(180deg,#9C7A48,#E8D4A0 28%,#FFF4D2 45%,#D9BF86 70%,#8C6A3C);box-shadow:0 6px 12px rgba(40,20,5,.35)}.tm-stage::before{top:-14px}.tm-stage::after{bottom:-14px}.tm-stage:has(.tm-rolls)::before,.tm-stage:has(.tm-rolls)::after{display:none}.tm-paper{background:#E9CF8F;padding:9px;border-radius:4px;filter:drop-shadow(0 14px 18px rgba(40,15,5,.45))}.tm-anim{border:2px solid #A9772F}.tm-anim svg{width:100%;border-radius:0;filter:sepia(.2) saturate(1.1)}#tmap{height:min(56vh,520px);border:2px solid #A9772F;border-radius:0}.tm-note{margin:22px auto 0;max-width:600px;background:#FFFAF6;border-radius:14px;padding:8px 14px;font-size:13px;text-align:center}.tm-pal{position:absolute;left:50%;top:-86px;margin-left:-40px;z-index:800;pointer-events:none}.tm-pal svg{display:block;width:80px;height:100px}.tm-say{position:absolute;left:50%;top:calc(34% - 62px);translate:-50% 0;z-index:801;background:#fff;border:2.5px solid #3A1526;border-radius:18px;padding:6px 16px;font:400 18px var(--display);white-space:nowrap;pointer-events:none}.tm-roll.h{left:-9px;right:-9px;top:0;bottom:auto;height:30px;transform:translateY(-50%);border-radius:14px/999px;background:linear-gradient(180deg,#9C7A48,#E8D4A0 28%,#FFF4D2 45%,#D9BF86 70%,#8C6A3C)}";
+  document.head.appendChild(look);
+  const hello=()=>L2("Let's see the way!","चलो रास्ता देखें!");
+  function say(){
+    try{if(localStorage.getItem("tp-pop")==="0"||!window.speechSynthesis)return;speechSynthesis.cancel();
+      const u=new SpeechSynthesisUtterance(hello());u.lang=state.lang==="hi"?"hi-IN":"en-IN";u.pitch=1.6;u.rate=.95;
+      const v=speechSynthesis.getVoices().find(x=>x.lang.replace("_","-")===u.lang);if(v)u.voice=v;speechSynthesis.speak(u);}catch(e){}
+  }
+  function unroll(back){
+    const f=document.createElement("div");f.className="tm-rolls";f.innerHTML='<i class="tm-roll h"></i><i class="tm-roll h"></i>';
+    stage.appendChild(f);const bottom=f.children[1],go=(el,frames,o)=>el.animate(frames,Object.assign({fill:"both",easing:"linear"},o)),wait=back?0:1900,open={duration:2600,delay:wait};
     const P=[[0,0],[.1,.02],[.2,.08],[.32,.2],[.46,.4],[.6,.62],[.72,.79],[.83,.91],[.92,.975],[1,1]];
-    const roll=side=>P.map(([t,k])=>({offset:t,left:(50+side*50*k)+"%",width:(58-40*k)+"px",backgroundPosition:(side*240*k).toFixed(0)+"px 0, 0 0",boxShadow:(-side*14*(1-k*.6)).toFixed(0)+"px 0 18px rgba(60,35,10,"+(.45-.2*k).toFixed(2)+")"}));
-    parts=[go(f,[{transform:"translateY(34px) scale(.8)",opacity:0},{transform:"none",opacity:1}],{duration:500,easing:"ease-out"}),
-      go(tie,[{transform:"translateX(-50%)",opacity:1},{transform:"translate(-50%,8px) scaleX(1.12)",opacity:1,offset:.3},{transform:"translate(-50%,130px) rotate(22deg)",opacity:0}],{duration:600,delay:450,easing:"ease-in"}),
-      go(target,P.map(([t,k])=>({offset:t,clipPath:"inset(0 "+(50-50*k)+"% 0 "+(50-50*k)+"%)",transform:"perspective(900px) rotateX("+(9*(1-k)).toFixed(1)+"deg)"})),open),
-      go(l,roll(-1),open),go(r,roll(1),open)];
+    parts=[go(paper,P.map(([t,k])=>({offset:t,clipPath:"inset(-20px -20px "+(100-100*k).toFixed(1)+"% -20px)"})),open),
+      go(bottom,P.map(([t,k])=>({offset:t,top:(100*k)+"%",height:(56-26*k)+"px"})),open),
+      go(f,[{opacity:0},{opacity:0,offset:.9},{opacity:1}],{duration:wait||1})];
+    if(!back){
+      const down=stage.offsetHeight*.34+90,bubble=document.createElement("div");bubble.className="tm-say";bubble.textContent=hello();f.after(bubble);f.bubble=bubble;
+      parts.push(go(pal,[{transform:"translate(-60vw,"+(down+120)+"px) rotate(-40deg)"},{transform:"translate(-28vw,"+(down-110)+"px) rotate(12deg)",offset:.16},{transform:"translate(-12vw,"+(down+40)+"px)",offset:.27},{transform:"translate(0,"+(down-60)+"px)",offset:.36},{transform:"translate(0,"+down+"px) scale(1.5,1.2)",offset:.43},{transform:"translate(0,"+down+"px) scale(1.35)",offset:.48},{transform:"translate(0,"+down+"px) scale(1.35)",offset:.82},{transform:"translate(0,-30px) scale(.95)",offset:.94},{transform:"none"}],{duration:2400}),
+        go(bubble,[{opacity:0},{opacity:0,offset:.4},{opacity:1,offset:.48},{opacity:1,offset:.9},{opacity:0}],{duration:2200}));
+    }
     return f;
   }
   /* the sound of the sheet, made on the spot: a soft swish that follows the roll, with dry crackles on top */
@@ -2854,8 +2866,8 @@ window.__TUNES={
   function rustle(back){
     try{if(localStorage.getItem("tp-pop")==="0")return;
       ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();
-      const rate=ac.sampleRate,len=back?2.8:3.5,buf=ac.createBuffer(1,Math.ceil(rate*len),rate),d=buf.getChannelData(0);
-      const from=back?0:.85,to=back?2.1:3.45,tieAt=back?2.25:.45;
+      const rate=ac.sampleRate,len=back?2.5:4.6,buf=ac.createBuffer(1,Math.ceil(rate*len),rate),d=buf.getChannelData(0);
+      const from=back?0:1.9,to=back?2.1:4.5,tieAt=-1;
       let grain=0,fade=.99,soft=0;
       for(let i=0;i<d.length;i++){
         const t=i/rate,k=(t-from)/(to-from),move=k>0&&k<1?Math.pow(Math.sin(Math.PI*k),.8):0,tie=t>tieAt&&t<tieAt+.3?Math.sin(Math.PI*(t-tieAt)/.3):0,n=Math.random()*2-1;
@@ -2868,11 +2880,11 @@ window.__TUNES={
       src.buffer=buf;src.connect(hp);hp.connect(lp);lp.connect(vol);vol.connect(ac.destination);src.start();
     }catch(e){}
   }
-  const flat=f=>{f.remove();parts.forEach(p=>p.cancel());rolling=false;};
+  const flat=f=>{f.bubble&&f.bubble.remove();f.remove();parts.forEach(p=>p.cancel());rolling=false;};
   stage.appendChild(sheet.querySelector(".tm-tabs"));
   const after=fn=>Promise.all(parts.map(p=>p.finished)).then(fn,fn);
-  function openMap(){if(rolling||now.length<2)return;sheet.showModal();labels();show("a");if(calm.matches)return;rolling=true;const f=unroll();rustle();after(()=>flat(f));}
-  function closeMap(){if(rolling)return;const done=()=>{sheet.close();anim.innerHTML="";openBtn.focus();};if(calm.matches)return done();rolling=true;const f=unroll();parts.forEach(p=>{p.finish();p.playbackRate=1.25;p.reverse();});rustle(true);after(()=>{done();flat(f);});}
+  function openMap(){if(rolling||now.length<2)return;sheet.showModal();labels();show("a");if(calm.matches)return;rolling=true;const f=unroll();say();rustle();after(()=>flat(f));}
+  function closeMap(){if(rolling)return;const done=()=>{sheet.close();anim.innerHTML="";openBtn.focus();};if(calm.matches)return done();rolling=true;const f=unroll(true);parts.forEach(p=>{p.finish();p.playbackRate=1.25;p.reverse();});rustle(true);after(()=>{done();flat(f);});}
   openBtn.onclick=openMap;shut.onclick=closeMap;sheet.addEventListener("cancel",e=>{e.preventDefault();closeMap();});
   sheet.addEventListener("click",e=>{if(e.target===sheet)closeMap();});
   tabs.forEach(b=>b.onclick=()=>show(b.dataset.v));
