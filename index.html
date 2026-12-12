@@ -3561,7 +3561,7 @@ const move=(s,y)=>s.cable?at(150,y-24,rope+s.mover()):s.fly?at(0,86,g(s.mover(),
   new MutationObserver(dress).observe(hero,{childList:true});
   const css=document.createElement("style");css.textContent=`
 html body .hero svg{transform:none;filter:none}
-html body .hero[data-tod] .todD{opacity:0}
+html body .hero[data-tod][data-base] .todD{opacity:0}
 html body .hero[data-base=day][data-tod=night] .todN{opacity:.6}
 .hero[data-base=night][data-tod=day] #gTrain stop:first-of-type{stop-color:#2F8FE6}
 .hero[data-base=night][data-tod=day] #gTrain stop:last-of-type{stop-color:#CDEBFF}
