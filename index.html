@@ -3716,14 +3716,11 @@ html body .hero .cap{flex:0 0 auto;padding:0 16px!important;margin:0!important;m
       }
     }
     const plus=eo+eb,total=o.len+plus;
-    let note=say("This plan is adjusted for "+city+". Trains, flights and times are estimates, so check them with the booking buttons below.",
-      "यह योजना "+hi(city)+" के हिसाब से बदली गई है। ट्रेन, फ़्लाइट और समय अनुमान हैं, इसलिए नीचे के बुकिंग बटन से जाँचें।");
-    const warn=plus?say("From "+city+" the journey is about "+h+" h each way, so this plan has "+plus+" extra travel day"+(plus>1?"s":"")+": "+total+" days in all. Flying saves that time.",
-      hi(city)+" से एक तरफ़ लगभग "+h+" घंटे लगते हैं, इसलिए योजना में सफ़र के "+plus+" दिन और जुड़े हैं: कुल "+total+" दिन। फ़्लाइट से यह समय बचता है।"):"";
     const r=mode==="train"&&h&&real(city,city,first);
-    const only=r&&r[6]?say(r[0]+" runs only "+r[6]+". Leave on that day, or check IRCTC for another train.",r[0]+" सिर्फ़ "+r[6]+" को चलती है। उसी दिन निकलें, या IRCTC पर दूसरी ट्रेन देखें।"):"";
+    const info=[plus?h:0,plus,total,r&&r[6]?r[0]:"",r&&r[6]||""];
+    const mark=plus||info[4]?'<span class="tl" data-i="'+info.join("|")+'"></span>':"";
     const checks=(o.checks||[]).filter(c=>!tied(c.msg)&&!trains.some(t=>c.msg.includes(t))).map(c=>c.day>0?Object.assign({},c,{day:c.day+eo}):c);
-    return {stops,days:all,len:total,ins:o.ins!=null?o.ins+eo:undefined,eo,eb,back:hb,checks,gnote:undefined,noteParts:[warn,only,note]};
+    return {stops,days:all,len:total,ins:o.ins!=null?o.ins+eo:undefined,eo,eb,back:hb,checks,gnote:undefined,mark};
   }
 
   function apply(city){
@@ -3743,7 +3740,7 @@ html body .hero .cap{flex:0 0 auto;padding:0 16px!important;margin:0!important;m
         if(home){Object.assign(v,vo);delete v.eo;delete v.eb;if(lo)legs.splice(0,legs.length,...lo.list);return;}
         const trains=(lo?lo.list:[]).filter(l=>(l.from==="Jaipur"||l.to==="Jaipur")&&/\d{5}/.test(l.name)).map(l=>l.name);
         const p=planFor(vo,v.mode,trains,city);
-        Object.assign(v,{stops:p.stops,days:p.days,len:p.len,ins:p.ins,eo:p.eo,eb:p.eb,checks:p.checks,note:p.noteParts.filter(Boolean).join("</div><div class=\"note\">"),gnote:p.gnote});
+        Object.assign(v,{stops:p.stops,days:p.days,len:p.len,ins:p.ins,eo:p.eo,eb:p.eb,checks:p.checks,note:p.mark,gnote:p.gnote});
         if(lo)legs.splice(0,legs.length,...legsFor(lo.list,city).map(l=>{
           const night=v.mode==="train"&&p.back>=8&&!/\d:\d\d.*\d:\d\d/.test(l.when)?1:0;
           return Object.assign({},l,{eo:p.eo,eb:p.eb+night},p.eo?{noSeats:true}:null);}));
@@ -3771,6 +3768,38 @@ html body .hero .cap{flex:0 0 auto;padding:0 16px!important;margin:0!important;m
     if(city!=="Jaipur")document.querySelectorAll("#v-compare h2,#v-compare h3").forEach(h=>{if(/Jaipur|जयपुर/.test(h.textContent))h.textContent=say("More short trips","और छोटी यात्राएँ");});};
   // the petrol row shows the distance measured from Jaipur, so drop it for other cities
   const draw=render;render=function(){draw();if(state.src!=="Jaipur")document.querySelectorAll("#costBox .br span").forEach(x=>{const t=x.textContent.replace(/ \((\d[\d,]*) (km|किमी)[^)]*\)/,"");if(t!==x.textContent)x.textContent=t;});};
+  /* one quiet line about a long or weekly train, with the details behind "Why?" */
+  let why=false;
+  const line=()=>{
+    const route=document.getElementById("route");if(!route)return;
+    const L=(en,h)=>state.lang==="hi"?h:en;
+    route.querySelectorAll(".tline").forEach(n=>n.remove());
+    const mark=route.querySelector(".note .tl"),box=mark?mark.closest(".note"):route._tl;if(!box)return;
+    const data=mark?mark.dataset.i:box.dataset.i;if(!data)return;
+    const [h,plus,total,train,runs]=data.split("|"),p=+plus;
+    const day=new Date(yr(state.month),state.month,state.start).toLocaleDateString("en-GB",{weekday:"short"});
+    const off=runs&&(runs.startsWith("not ")?runs.includes(day):!runs.includes(day));
+    if(mark){box.dataset.i=data;box.hidden=true;route._tl=box;mark.remove();}
+    if(!box.isConnected||(!p&&!off))return;
+    const row=document.createElement("div");row.className="tline";
+    const text=document.createElement("span"),more=document.createElement("small");
+    text.textContent=p?L(h+" h by train each way, so "+total+" days","ट्रेन से एक तरफ़ "+h+" घंटे, इसलिए "+total+" दिन"):L("Your train does not run on "+day,"आपकी ट्रेन उस दिन नहीं चलती");
+    const link=(label,go)=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.onclick=go;return b;};
+    row.append(text);
+    if(p&&state.mode!=="flight")row.append(link(L("Fly instead","फ़्लाइट से जाएँ"),()=>{state.mode="flight";render();}));
+    const bits=[];
+    if(p)bits.push(L(p+" extra travel day"+(p>1?"s are":" is")+" included.","सफ़र के "+p+" दिन और जोड़े गए हैं।"));
+    if(train)bits.push(train+L(" runs "+(runs.startsWith("not ")?"every day except "+runs.slice(4):"only "+runs)+".",", चलने के दिन: "+runs+"।"));
+    if(off)bits.push(L("Leave on a running day, or check IRCTC for another train.","चलने वाले दिन निकलें, या IRCTC पर दूसरी ट्रेन देखें।"));
+    more.textContent=bits.join(" ");more.hidden=!why;
+    const w=link(why?L("Hide","छिपाएँ"):L("Why?","क्यों?"),()=>{why=!why;more.hidden=!why;w.textContent=why?L("Hide","छिपाएँ"):L("Why?","क्यों?");w.setAttribute("aria-expanded",why);});
+    w.setAttribute("aria-expanded",why);row.append(w,more);
+    box.after(row);
+  };
+  const tcss=document.createElement("style");tcss.textContent=".tline{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin-top:10px;font-size:13px;line-height:1.5;color:#7A5566}.tline button{border:0;background:none;padding:0;font:inherit;color:#6E1239;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.tline small{flex-basis:100%;font-size:12.5px}.tline button:focus-visible{outline:3px solid #2F8FE0;outline-offset:2px}";
+  document.head.appendChild(tcss);
+  const paint=render;render=function(){paint();const route=document.getElementById("route");if(route)route._tl=null;line();};
+  let spoke=state.lang;new MutationObserver(()=>{if(state.lang!==spoke){spoke=state.lang;render();localize();}}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
   const before=sel.onchange;
   sel.onchange=()=>{apply(sel.value);before.call(sel);words(sel.value);localize(document.body);};
   if(state.src!=="Jaipur"){apply(state.src);render();words(state.src);localize(document.body);}
