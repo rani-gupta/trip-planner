@@ -3132,9 +3132,9 @@ header .tabs a[aria-current="page"]{color:#fff}
     const today=()=>{const d=new Date();d.setHours(0,0,0,0);if(/[?&]demo=past\b/.test(location.search))d.setDate(d.getDate()+60);return d;};
     const W={
       en:{up:"Upcoming trip",past:"Past trips",days:"days to go",day:"day to go",on:"You are on this trip",leave:"Leave",back:"Back",who:"Travellers",total:"Total",share:"Share plan",cal:"Add to calendar",change:"Change",remove:"Remove",sure:"Remove this trip from your list?",
-        write:"Write back to us",how:"How was the trip?",best:"The best part was…",keep:"Save postcard",kept:"Postcard saved",wa:"Send on WhatsApp",local:"Saved on this device only.",of:n=>n+" of you",faces:["Loved it","Good","Okay","Not great"]},
+        write:"Write back to us",how:"How was the trip?",best:"The best part was…",keep:"Save postcard",kept:"Postcard saved",wa:"Send on WhatsApp",local:"Saved on this device only. A shared link can be read by anyone who has it.",copy:"Copy link",copied:"Link copied",from:"A postcard for you",own:"Plan my own trip",of:n=>n+" of you",faces:["Loved it","Good","Okay","Not great"]},
       hi:{up:"आने वाली यात्रा",past:"पिछली यात्राएँ",days:"दिन बाकी",day:"दिन बाकी",on:"आप इस यात्रा पर हैं",leave:"रवानगी",back:"वापसी",who:"यात्री",total:"कुल खर्च",share:"प्लान भेजें",cal:"कैलेंडर में जोड़ें",change:"बदलें",remove:"हटाएँ",sure:"यह यात्रा सूची से हटाएँ?",
-        write:"हमें लिखिए",how:"यात्रा कैसी रही?",best:"सबसे अच्छी बात थी…",keep:"पोस्टकार्ड सहेजें",kept:"पोस्टकार्ड सहेजा गया",wa:"WhatsApp पर भेजें",local:"सिर्फ़ इसी फ़ोन या कंप्यूटर पर सहेजा जाता है।",of:n=>n+" लोग",faces:["बहुत पसंद आई","अच्छी","ठीक-ठाक","कुछ खास नहीं"]}
+        write:"हमें लिखिए",how:"यात्रा कैसी रही?",best:"सबसे अच्छी बात थी…",keep:"पोस्टकार्ड सहेजें",kept:"पोस्टकार्ड सहेजा गया",wa:"WhatsApp पर भेजें",local:"सिर्फ़ इसी फ़ोन या कंप्यूटर पर सहेजा जाता है। भेजा हुआ लिंक जिसके पास हो, वह पढ़ सकता है।",copy:"लिंक कॉपी करें",copied:"लिंक कॉपी हो गया",from:"आपके लिए एक पोस्टकार्ड",own:"अपनी यात्रा बनाएँ",of:n=>n+" लोग",faces:["बहुत पसंद आई","अच्छी","ठीक-ठाक","कुछ खास नहीं"]}
     };
     const FACES=["😍","😊","😐","😕"];
     const PIC={Rajasthan:0,Gujarat:0,"Himachal Pradesh":1,Uttarakhand:1,"Jammu and Kashmir":1,Goa:3,Kerala:3};
@@ -3160,7 +3160,7 @@ header .tabs a[aria-current="page"]{color:#fff}
         '<div class="mt-write"><div class="mt-stamp" aria-hidden="true">'+esc(name(x.dest))+'<br>'+date(x.from).getFullYear()+'</div><h3>'+w.write+'</h3><p>'+w.how+'</p>'+
         '<div class="mt-faces" role="radiogroup" aria-label="'+w.how+'">'+FACES.map((c,i)=>'<button type="button" role="radio" data-face="'+i+'" aria-checked="'+(fb.face===i)+'" aria-label="'+w.faces[i]+'" title="'+w.faces[i]+'">'+c+'</button>').join("")+'</div>'+
         '<textarea rows="2" maxlength="400" aria-label="'+w.best+'" placeholder="'+w.best+'">'+esc(fb.note||"")+'</textarea>'+
-        '<div class="mt-row"><button type="button" class="mt-btn go" data-do="keep">'+w.keep+'</button><button type="button" class="mt-btn" data-do="wa">'+w.wa+'</button></div>'+
+        '<div class="mt-row"><button type="button" class="mt-btn go" data-do="keep">'+w.keep+'</button><button type="button" class="mt-btn" data-do="wa">'+w.wa+'</button><button type="button" class="mt-btn" data-do="link">'+w.copy+'</button></div>'+
         '<small>'+w.local+' <button type="button" class="mt-link" data-do="remove">'+w.remove+'</button></small></div></article>';
     }
     function drawTrips(){
@@ -3174,6 +3174,41 @@ header .tabs a[aria-current="page"]{color:#fff}
         if(rest.length)h+='<div class="mt-strip">'+rest.map(x=>'<button type="button" class="mt-mini" data-open-past="'+esc(x.key)+'" style="--c:'+esc(x.color)+'"><i></i><span><b>'+esc(name(x.name))+'</b>'+show(x.from,{month:"long",year:"numeric"})+(x.fb&&x.fb.face>=0?" "+FACES[x.fb.face]:"")+'</span></button>').join("")+'</div>';}
       box.innerHTML=h;box.hidden=!h;
     }
+
+    // the postcard travels inside the link itself (after the #, which is never sent to any server)
+    const linkFor=x=>{const fb=x.fb||{},bytes=new TextEncoder().encode(JSON.stringify([1,x.name,x.home,x.dest,x.from,x.to,x.people,x.region,fb.face>=0?fb.face:-1,fb.note||""]));
+      let bin="";bytes.forEach(v=>bin+=String.fromCharCode(v));
+      return location.origin+location.pathname+"#postcard="+btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");};
+    // anyone can write a link, so every value is checked before it is shown
+    function readLink(){
+      const m=/^#postcard=([A-Za-z0-9_-]{1,4000})$/.exec(location.hash);if(!m)return null;
+      try{const bin=atob(m[1].replace(/-/g,"+").replace(/_/g,"/")),a=JSON.parse(new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0))));
+        const text=(v,n)=>typeof v==="string"?v.slice(0,n):"",day=v=>/^\d{4}-\d\d-\d\d$/.test(v)?v:null;
+        if(!Array.isArray(a)||a[0]!==1||!day(a[4])||!day(a[5])||!text(a[1],80))return null;
+        return {name:text(a[1],80),home:text(a[2],40),dest:text(a[3],40),from:a[4],to:a[5],people:Math.min(99,Math.max(1,parseInt(a[6],10)||1)),region:text(a[7],40),face:[0,1,2,3].indexOf(a[8]),note:text(a[9],400)};
+      }catch(e){return null;}
+    }
+    const picture=region=>PICS[Object.prototype.hasOwnProperty.call(PIC,region)?PIC[region]:2].replace("<svg ",'<svg preserveAspectRatio="xMidYMid slice" aria-hidden="true" ');
+    let card=null,behind=[];
+    const shut=()=>{if(!card)return;card.remove();card=null;behind.forEach(x=>x.inert=false);behind=[];document.body.style.overflow="";history.replaceState(null,"",location.pathname+location.search);};
+    function showCard(){
+      const x=readLink();if(!x)return false;
+      const w=t();
+      if(!card){card=document.createElement("div");card.className="mt-view";card.setAttribute("role","dialog");card.setAttribute("aria-modal","true");
+        behind=[...document.body.children].filter(y=>!y.inert&&!/^(SCRIPT|STYLE)$/.test(y.tagName));behind.forEach(y=>y.inert=true);document.body.appendChild(card);document.body.style.overflow="hidden";}
+      card.setAttribute("aria-label",w.from);
+      card.innerHTML='<div class="mt-viewin"><div class="mt-viewbar"><h2>'+w.from+'</h2><button type="button" class="mt-btn" data-v="lang">'+(lang()==="hi"?"EN":"हिं")+'</button></div>'+
+        '<article class="mt-post"><div class="mt-pic">'+picture(x.region)+'<div><b>'+esc(name(x.name))+'</b><span>'+show(x.from,{day:"numeric",month:"short"})+" – "+full(x.to)+", "+w.of(x.people)+'</span></div></div>'+
+        '<div class="mt-write"><div class="mt-stamp" aria-hidden="true">'+esc(name(x.dest))+'<br>'+date(x.from).getFullYear()+'</div><h3>'+esc(name(x.home))+" → "+esc(name(x.dest))+'</h3>'+
+        (x.face>=0?'<div class="mt-felt"><span aria-hidden="true">'+FACES[x.face]+'</span><b>'+w.faces[x.face]+'</b></div>':"")+
+        (x.note?'<blockquote>'+esc(x.note)+'</blockquote>':"")+
+        '<div class="mt-row"><button type="button" class="mt-btn go" data-v="own">'+w.own+'</button></div></div></article></div>';
+      card.querySelector('[data-v="own"]').onclick=()=>{shut();open();};
+      card.querySelector('[data-v="lang"]').onclick=()=>{document.getElementById("langBtn").click();showCard();};
+      card.querySelector('[data-v="own"]').focus({preventScroll:true});
+      return true;
+    }
+    window.addEventListener("hashchange",()=>{if(/^#postcard=/.test(location.hash))showCard();});
 
     const words=x=>name(x.name)+": "+name(x.home)+" → "+name(x.dest)+", "+show(x.from)+" – "+show(x.to)+", "+t().of(x.people)+(x.total?", "+x.total:"")+". https://rani-gupta.github.io/trip-planner/";
     function calendar(x){
@@ -3192,7 +3227,8 @@ header .tabs a[aria-current="page"]{color:#fff}
       const note=card.querySelector("textarea"),keep=()=>{x.fb=Object.assign({},x.fb,{note:note.value.trim()});save(all);};
       const go=b.dataset.do;
       if(go==="keep"){keep();flash(b,t().kept);}
-      else if(go==="wa"){keep();const face=x.fb.face>=0?" "+FACES[x.fb.face]:"";window.open("https://wa.me/?text="+encodeURIComponent(name(x.name)+face+(x.fb.note?" — "+x.fb.note:"")),"_blank","noopener");}
+      else if(go==="wa"){keep();const face=x.fb.face>=0?" "+FACES[x.fb.face]:"";window.open("https://wa.me/?text="+encodeURIComponent(name(x.name)+face+" "+linkFor(x)),"_blank","noopener");}
+      else if(go==="link"){keep();const u=linkFor(x);try{await navigator.clipboard.writeText(u);flash(b,t().copied);}catch(err){prompt(t().copy,u);}}
       else if(go==="share"){const text=words(x);try{if(navigator.share){await navigator.share({title:"Trip Planner",text});return;}}catch(err){if(err&&err.name==="AbortError")return;}
         try{await navigator.clipboard.writeText(text);flash(b,lang()==="hi"?"कॉपी हो गया":"Copied");}catch(err){window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank","noopener");}}
       else if(go==="cal")calendar(x);
@@ -3257,10 +3293,21 @@ header .tabs a[aria-current="page"]{color:#fff}
   .mt-pic{min-height:210px}.mt-write{border-left:0;border-top:2px dashed #F3C3C9;padding:18px}
   .mt-stamp{display:none}
 }`;
+    css.textContent+=`
+.mt-view{position:fixed;inset:0;z-index:10200;overflow:auto;background:var(--travel) #FFEDE3;color:#6E1239;display:flex;padding:20px 16px}
+.mt-viewin{width:100%;max-width:980px;margin:auto}
+.mt-viewbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.mt-viewbar h2{font:400 clamp(24px,4vw,34px)/1.2 var(--display);margin:0}
+.mt-view h3{font:400 22px/1.3 var(--display);margin:0;padding-right:96px}
+.mt-felt{display:flex;align-items:center;gap:10px;font-size:18px}.mt-felt span{font-size:40px;line-height:1}
+.mt-view blockquote{margin:0;font:400 22px/1.5 var(--display);overflow-wrap:anywhere;white-space:pre-wrap}
+.mt-view .mt-row{margin-top:auto}
+.mt-view button:focus-visible{outline:3px solid #C62A6B;outline-offset:2px}
+@media(max-width:860px){.mt-view h3{padding-right:0}}`;
     document.head.appendChild(css);
-    drawTrips();
+    drawTrips();showCard();
   })();
-  open(); // on every open or reload; Skip closes it
+  if(!/^#postcard=/.test(location.hash)||!document.querySelector(".mt-view"))open(); // on every open or reload, unless a postcard was opened; Skip closes it
 })();
 
 /* ---------- github.io extras, part 9: hide or show the state and city lists ---------- */

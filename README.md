@@ -44,3 +44,5 @@ The music button plays short clips of tracks from [Pixabay Music](https://pixaba
 - **Live forecast:** the weather box also shows a 5-day forecast for the farthest stop, from [Open-Meteo](https://open-meteo.com/).
 
 - Finalised plans appear under "Upcoming trip" and, after the return date, under "Past trips" as a postcard to rate and write on (saved on that device only). Add ?demo=past to preview the postcard early.
+
+- "Send on WhatsApp" and "Copy link" on a postcard send a link that carries the postcard inside it (no database). Anyone with the link can read it.
