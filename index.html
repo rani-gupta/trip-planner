@@ -2937,26 +2937,44 @@ window.__TUNES={
   const km=(a,b)=>{const r=Math.PI/180,x=(b[1]-a[1])*r*Math.cos((a[0]+b[0])*r/2),y=(b[0]-a[0])*r;return Math.hypot(x,y)*6371;};
   const code=c=>c===0?"Clear":c<=2?"Mostly clear":c===3?"Cloudy":c<=48?"Fog":c<=57?"Drizzle":c<=67?"Rain":c<=77?"Snow":c<=82?"Showers":c<=86?"Snow showers":"Thunderstorm";
   let key="",cache={};
+  const HOME={Jaipur:[26.91,75.79],Delhi:[28.61,77.21],Ahmedabad:[23.02,72.57],Mumbai:[19.08,72.88],Udaipur:[24.59,73.71],Jodhpur:[26.24,73.02],Agra:[27.18,78.02],Chandigarh:[30.73,76.78],Indore:[22.72,75.86],Lucknow:[26.85,80.95],Bengaluru:[12.97,77.59],Chennai:[13.08,80.27],Hyderabad:[17.39,78.49],Kolkata:[22.57,88.36],Pune:[18.52,73.86],Surat:[21.17,72.83],Bhopal:[23.26,77.41],Patna:[25.59,85.14]};
+  // kept for 15 minutes, then asked for again
+  async function get(name,at){const c=cache[name];if(c&&Date.now()-c.t<9e5)return c.j;
+    const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude="+at[0]+"&longitude="+at[1]+"&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=5"),j=await r.json();
+    if(j&&j.current&&j.daily)cache[name]={t:Date.now(),j};return j;}
   async function show(){
     const stops=[...document.querySelectorAll("#route .stops span")].map(s=>((s.firstChild&&ORIG.get(s.firstChild))||s.textContent).trim()).filter(n=>LLW[n]);
     if(!stops.length)return;
-    const home=LLW[stops[0]]||[26.91,75.79];let best=stops[0],bd=-1;stops.forEach(n=>{const d=km(home,LLW[n]);if(d>bd){bd=d;best=n;}});
-    if(key===best&&wx.querySelector(".lwx"))return;
-    key=best;const [lat,lon]=LLW[best];
-    let j=cache[best];
-    if(!j){try{const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+"&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=5");j=cache[best]=await r.json();}catch(e){return;}}
-    if(key!==best||!j||!j.current||!j.daily)return;
+    const src=state.src,home=HOME[src]||LLW[stops[0]];let best=stops[0],bd=-1;stops.forEach(n=>{const d=km(home,LLW[n]);if(d>bd){bd=d;best=n;}});
+    const k=best+"|"+src+"|"+state.lang,fresh=cache[best]&&Date.now()-cache[best].t<9e5;
+    if(key===k&&fresh&&wx.querySelector(".lwx"))return;
+    key=k;let j,h=null;
+    try{[j,h]=await Promise.all([get(best,LLW[best]),src!==best&&HOME[src]?get(src,HOME[src]).catch(()=>null):null]);}catch(e){return;}
+    if(key!==k||!j||!j.current||!j.daily)return;
+    const hi=state.lang==="hi",nm=n=>hi&&HI[n]?HI[n]:n;
+    let now='<p class="lwn"><b>'+Math.round(j.current.temperature_2m)+'°C</b> <span>'+code(j.current.weather_code)+'</span></p>';
+    if(h&&h.current){
+      const a=Math.round(j.current.temperature_2m),b=Math.round(h.current.temperature_2m),d=a-b;
+      const card=(n,t,c)=>'<div><span>'+nm(n)+'</span><b>'+t+'°C</b><em>'+code(c)+'</em></div>';
+      const line=Math.abs(d)<2?(hi?"अभी दोनों जगह लगभग एक जैसा तापमान":"About the same in both places right now")
+        :(hi?"अभी "+nm(best)+" "+nm(src)+" से "+Math.abs(d)+"° "+(d>0?"गर्म":"ठंडा")+" है":best+" is "+Math.abs(d)+"° "+(d>0?"warmer":"cooler")+" than "+src+" right now");
+      now='<div class="lwc">'+card(src,b,h.current.weather_code)+card(best,a,j.current.weather_code)+'</div><p class="lwd">'+line+'</p>';
+    }
     const old=wx.querySelector(".lwx");if(old)old.remove();
     const d=document.createElement("div");d.className="lwx";
-    d.innerHTML='<h4><span>Forecast now</span>: <span>'+best+'</span></h4><p class="lwn"><b>'+Math.round(j.current.temperature_2m)+'°C</b> <span>'+code(j.current.weather_code)+'</span></p><ul class="lwl">'+
+    d.innerHTML='<h4><span>Forecast now</span>: <span>'+best+'</span></h4>'+now+'<ul class="lwl">'+
       j.daily.time.map((t,i)=>'<li><b>'+new Date(t+"T00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric"})+'</b><span>'+Math.round(j.daily.temperature_2m_min[i])+'° to '+Math.round(j.daily.temperature_2m_max[i])+'°</span><em>'+code(j.daily.weather_code[i])+'</em></li>').join("")+
       '</ul><small>Live forecast for the next 5 days from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>. The numbers above are typical for your dates.</small>';
     wx.appendChild(d);
     try{localize(d);}catch(e){}
   }
-  const css=document.createElement("style");css.textContent=`.lwx{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}.lwx h4{margin:0 0 4px;font-size:16px}.lwn{margin:0 0 6px;font-size:15px}.lwn b{font-family:var(--display);font-size:28px;color:var(--accent);margin-right:6px;font-weight:400}.lwl{list-style:none;margin:6px 0 4px;padding:0;display:grid;gap:3px;font-size:14px}.lwl li{display:grid;grid-template-columns:62px 1fr auto;gap:8px;align-items:baseline}.lwl em{font-style:normal;color:var(--muted)}.lwx small{display:block;color:var(--muted);font-size:12px}.lwx a{color:var(--accent)}`;document.head.appendChild(css);
+  const css=document.createElement("style");css.textContent=`.lwx{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}.lwx h4{margin:0 0 4px;font-size:16px}.lwc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}.lwc div{border:1.5px solid var(--line);border-radius:14px;padding:8px 10px}.lwc span,.lwc em{display:block;font-style:normal;font-size:13px;color:var(--muted)}.lwc b{font:400 28px/1.2 var(--display);color:var(--accent)}.lwd{margin:0 0 8px;font-size:14px;font-weight:800}.lwn{margin:0 0 6px;font-size:15px}.lwn b{font-family:var(--display);font-size:28px;color:var(--accent);margin-right:6px;font-weight:400}.lwl{list-style:none;margin:6px 0 4px;padding:0;display:grid;gap:3px;font-size:14px}.lwl li{display:grid;grid-template-columns:62px 1fr auto;gap:8px;align-items:baseline}.lwl em{font-style:normal;color:var(--muted)}.lwx small{display:block;color:var(--muted);font-size:12px}.lwx a{color:var(--accent)}`;document.head.appendChild(css);
   const _r=render;render=function(){_r();setTimeout(()=>{show().catch(()=>{});},60);};
   show().catch(()=>{});
+  // new figures when the page is looked at again, and every 15 minutes while it stays open
+  const again=()=>{if(!document.hidden)show().catch(()=>{});};
+  document.addEventListener("visibilitychange",again);setInterval(again,6e4);
+  new MutationObserver(()=>setTimeout(again,60)).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
 })();
 
 /* ---------- github.io extras, part 4: logo in the header ---------- */
