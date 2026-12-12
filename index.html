@@ -3163,24 +3163,71 @@ header .tabs a[aria-current="page"]{color:#fff}
     new MutationObserver(tint).observe(states,{childList:true,subtree:true,attributes:true,attributeFilter:["aria-pressed"]});tint();}
 
   let on=true;try{on=localStorage.getItem("tp-pop")!=="0";}catch(e){}
-  let ac,last=0;
-  function pop(){
+  // every kind of choice has its own little sound, made in the browser (no files to download)
+  let ac,last=0,hiss;
+  function note(f,at,len,type,vol,to){
+    const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();
+    o.type=type||"sine";o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+len*.7);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.14,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+len);
+    o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+len+.02);
+  }
+  function noise(at,len,from,to,vol){
+    if(!hiss){hiss=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=hiss.getChannelData(0);for(let k=0;k<d.length;k++)d[k]=Math.random()*2-1;}
+    const t=ac.currentTime+at,n=ac.createBufferSource(),q=ac.createBiquadFilter(),g=ac.createGain();
+    n.buffer=hiss;q.type="bandpass";q.Q.value=1.2;q.frequency.setValueAtTime(from,t);q.frequency.exponentialRampToValueAtTime(to,t+len);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+len*.25);g.gain.exponentialRampToValueAtTime(.0001,t+len);
+    n.connect(q);q.connect(g);g.connect(ac.destination);n.start(t);n.stop(t+len+.02);
+  }
+  const SOUNDS={
+    pop:()=>note(330,0,.12,"sine",.16,820),                                   // state card
+    pluck:()=>{note(523,0,.14,"triangle");note(784,.07,.2,"triangle");},      // city / trip card
+    tick:(k)=>{const f=[523,587,659,698,784,880,988][(k||0)%7];note(f,0,.16,"sine",.16);note(f*4,0,.04,"sine",.04);}, // dates and months, a marimba scale
+    train:()=>{[0,.2].forEach(at=>{note(311,at,.16,"sawtooth",.05);note(370,at,.16,"sawtooth",.05);});},              // toot toot
+    car:()=>{[0,.13].forEach(at=>{note(440,at,.09,"square",.05);note(554,at,.09,"square",.05);});},                    // beep beep
+    flight:()=>{noise(0,.55,300,3200,.22);},                                  // whoosh
+    bus:()=>{[0,.22].forEach(at=>{note(220,at,.18,"square",.045);note(277,at,.18,"square",.045);});},           // bus horn
+    up:()=>note(520,0,.1,"triangle",.14,900),                                 // one more person
+    down:()=>note(600,0,.11,"triangle",.14,300),                              // one fewer
+    group:()=>[392,494,587].forEach((f,k)=>note(f,k*.045,.14,"triangle",.11)), // who is going
+    camera:()=>{noise(0,.05,5000,2500,.35);noise(.09,.07,2500,1200,.3);},     // shutter
+    page:()=>noise(0,.18,900,2600,.12),                                       // switching section, opening lists
+    ding:()=>{note(1175,0,.5,"sine",.11);note(1760,0,.35,"sine",.05);},       // switches and checklist
+    undo:()=>note(392,0,.14,"sine",.12,294),                                  // unticking
+    hello:()=>[523,659,784,1047].forEach((f,k)=>note(f,k*.09,.3,"triangle",.11)), // start city
+    done:()=>{[523,659,784,1047].forEach((f,k)=>note(f,k*.1,.22,"triangle",.13));[523,659,784,1047].forEach(f=>note(f,.45,.7,"sine",.07));noise(.45,.6,4000,9000,.07);} // finalise: ta-da
+  };
+  function play(name,k){
     const AC=window.AudioContext||window.webkitAudioContext;if(!on||!AC||performance.now()-last<90)return;last=performance.now();
-    try{ac=ac||new AC();if(ac.state==="suspended")ac.resume();
-      const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
-      o.type="sine";o.frequency.setValueAtTime(330,t);o.frequency.exponentialRampToValueAtTime(820,t+.07);
-      g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+.12);
-      o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.14);}catch(e){}
+    try{ac=ac||new AC();if(ac.state==="suspended")ac.resume();SOUNDS[name](k);document.documentElement.dataset.sound=name;}catch(e){}
+  }
+  const pop=()=>play("pop");
+  function soundFor(b){
+    const is=sel=>b.matches(sel)||!!b.closest(sel);
+    if(is("#finBtn"))return["done"];
+    if(is(".phx")||is("#gal"))return["camera"];
+    if(is(".wel-cities"))return["hello"];
+    if(b.matches("[data-m]"))return[SOUNDS[b.dataset.m]?b.dataset.m:"pop"];
+    if(b.matches("#plus"))return["up"];
+    if(b.matches("#minus"))return["down"];
+    if(b.matches("[data-g]"))return["group"];
+    if(b.matches(".date,[data-d],[data-e],[data-mo],#wPrev,#wNext,#autoEnd"))return["tick",parseInt(b.dataset.d||b.dataset.e||b.dataset.mo||b.textContent.replace(/\D/g,""),10)||0];
+    if(b.matches(".tile,[data-id],[data-open]"))return["pluck"];
+    if(b.matches("input[type=checkbox]"))return[b.checked?"ding":"undo"];
+    if(b.matches(".switch,.orb,.popbtn"))return["ding"];
+    if(is(".tabs")||is(".ctl-label")||b.matches("#sbToggle,#langBtn"))return["page"];
+    return["pop"];
   }
   // only real taps make a sound, not clicks the page performs itself
-  document.addEventListener("click",e=>{if(!e.isTrusted)return;const b=e.target.closest&&e.target.closest("button,input[type=checkbox],input[type=radio]");
-    if(!b||b.disabled||b.matches("#musicBtn,.popbtn,.wel-hear"))return;pop();},true);
-  document.addEventListener("change",e=>{if(e.isTrusted&&e.target.tagName==="SELECT")pop();},true);
+  // on window, so it still hears taps that other handlers stop (photo names do that)
+  window.addEventListener("click",e=>{if(!e.isTrusted||!e.target.closest)return;
+    const b=e.target.closest("button,input[type=checkbox],input[type=radio],.phx,.tabs a,.ctl-label.fold,a[data-open]");
+    if(!b||b.disabled||b.matches("#musicBtn,.popbtn,.wel-hear"))return;play(...soundFor(b));},true);
+  document.addEventListener("change",e=>{if(e.isTrusted&&e.target.tagName==="SELECT")play(e.target.closest(".wel-cities")?"hello":"pluck");},true);
 
   const bar=document.querySelector(".topctl"),lang=document.getElementById("langBtn");if(!bar)return;
   const s=document.createElement("button");s.type="button";s.className="popbtn";s.setAttribute("aria-label","Tap sounds");s.title="Tap sounds";s.setAttribute("aria-pressed",String(on));
   s.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><g class="on"><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></g><g class="off"><path d="M17 9.5l5 5M22 9.5l-5 5"/></g></svg>';
-  s.onclick=()=>{on=!on;s.setAttribute("aria-pressed",String(on));try{localStorage.setItem("tp-pop",on?"1":"0");}catch(e){}pop();};
+  s.onclick=()=>{on=!on;s.setAttribute("aria-pressed",String(on));try{localStorage.setItem("tp-pop",on?"1":"0");}catch(e){}play("ding");};
   bar.insertBefore(s,lang&&lang.parentNode===bar?lang:null);
 })();
 </script>
