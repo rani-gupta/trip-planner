@@ -2941,23 +2941,26 @@ window.__TUNES={
     }
     return f;
   }
-  /* the sound of the sheet, made on the spot: a soft swish that follows the roll, with dry crackles on top */
+  /* the sound of the sheet, made on the spot: a quiet breath of paper that follows the roll, and a light flap */
   let ac=null;
   function rustle(back){
     try{if(localStorage.getItem("tp-pop")==="0")return;
       ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();
-      const rate=ac.sampleRate,len=back?2.5:4.6,buf=ac.createBuffer(1,Math.ceil(rate*len),rate),d=buf.getChannelData(0);
-      const from=back?0:1.9,to=back?2.1:4.5,tieAt=-1;
-      let grain=0,fade=.99,soft=0;
-      for(let i=0;i<d.length;i++){
-        const t=i/rate,k=(t-from)/(to-from),move=k>0&&k<1?Math.pow(Math.sin(Math.PI*k),.8):0,tie=t>tieAt&&t<tieAt+.3?Math.sin(Math.PI*(t-tieAt)/.3):0,n=Math.random()*2-1;
-        if(Math.random()<move*34/rate){grain=.35+Math.random()*.65;fade=Math.exp(-1/(rate*(.002+Math.random()*.012)));}
-        soft+=.35*(n-soft);grain*=fade;
-        d[i]=soft*(move*.34*(.75+.25*Math.sin(t*23))+tie*.3)+n*grain*move*.8;
-      }
-      const src=ac.createBufferSource(),hp=ac.createBiquadFilter(),lp=ac.createBiquadFilter(),vol=ac.createGain();
-      hp.type="highpass";hp.frequency.value=900;lp.type="lowpass";lp.frequency.value=7000;vol.gain.value=.55;
-      src.buffer=buf;src.connect(hp);hp.connect(lp);lp.connect(vol);vol.connect(ac.destination);src.start();
+      const rate=ac.sampleRate,from=back?0:1.9,len=back?2.1:2.6,buf=ac.createBuffer(1,Math.ceil(rate*(from+len+.6)),rate),d=buf.getChannelData(0),noise=()=>Math.random()*2-1;
+      const P=[[0,0],[.1,.02],[.2,.08],[.32,.2],[.46,.4],[.6,.62],[.72,.79],[.83,.91],[.92,.975],[1,1]];
+      const speed=k=>{for(let i=1;i<P.length;i++)if(k<=P[i][0])return (P[i][1]-P[i-1][1])/(P[i][0]-P[i-1][0])/1.65;return 0;};
+      const band=(f,q)=>{const w=2*Math.PI*f/rate,al=Math.sin(w)/(2*q),b0=al/(1+al),a1=-2*Math.cos(w)/(1+al),a2=(1-al)/(1+al);let x1=0,x2=0,y1=0,y2=0;
+        return x=>{const y=b0*(x-x2)-a1*y1-a2*y2;x2=x1;x1=x;y2=y1;y1=y;return y;};};
+      const body=band(800,.7),air=band(2200,.8);let wob=.7,goal=.7,next=0;
+      for(let i=Math.floor(from*rate);i<d.length;i++){const t=i/rate-from,k=t/len;if(k>=1)break;
+        const v=speed(back?1-k:k)*Math.min(1,k*8,(1-k)*(back?8:99));
+        if(t>next){goal=.35+Math.random()*.65;next=t+.05+Math.random()*.14;}
+        wob+=(goal-wob)*.0015;const n=noise();d[i]=v*wob*(body(n)*.45+air(n)*.06);}
+      const burst=(at,f,q,dur,amp,attack)=>{const flt=band(f,q),s=Math.floor(at*rate),N=Math.floor(dur*rate);
+        for(let i=0;i<N&&s+i<d.length;i++){const u=i/N;d[s+i]+=flt(noise())*Math.min(1,u/attack)*Math.pow(1-u,3)*amp;}};
+      if(!back){burst(from+len-.12,340,.8,.2,.5,.08);burst(from+len-.07,1300,1,.08,.14,.1);burst(from+len+.08,520,1,.16,.14,.2);}
+      let peak=0;for(const x of d)peak=Math.max(peak,Math.abs(x));const g=.2/(peak||1);for(let i=0;i<d.length;i++)d[i]*=g;
+      const src=ac.createBufferSource();src.buffer=buf;src.connect(ac.destination);src.start();
     }catch(e){}
   }
   const flat=f=>{f.bubble&&f.bubble.remove();f.remove();parts.forEach(p=>p.cancel());rolling=false;};
