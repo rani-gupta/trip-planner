@@ -6,11 +6,11 @@ Live page: https://rani-gupta.github.io/trip-planner/
 
 ## Music credits
 
-The music button plays short clips of tracks from [Pixabay Music](https://pixabay.com/music/), used under the [Pixabay Content License](https://pixabay.com/service/license-summary/):
+The music button plays short clips of tracks from [Pixabay Music](https://pixabay.com/music/), used under the [Pixabay Content License](https://pixabay.com/service/license-summary/), and one recording from [Freesound](https://freesound.org/) under CC BY 4.0:
 
 | State | Tune | Track |
 |---|---|---|
-| Rajasthan | Kesariya | [Kesariya, by ashutoshmusic](https://pixabay.com/music/india-kesariya-indian-no-copyright-music-631158/) |
+| Rajasthan | Jaisalmer folk | Traditional music recorded near Jaisalmer, ["BR_001_Rajasthan_music"](https://freesound.org/people/kevp888/sounds/440769/) by Kevin Luce (kevp888), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), trimmed and re-encoded |
 | Rajasthan | Maand | [Desert Rajasthan Folk Music](https://pixabay.com/music/folk-desert-rajasthan-folk-music-583283/) |
 | Rajasthan | Ghoomar | [Indian Rajasthani Style Cinematic Music](https://pixabay.com/music/india-free-soul-indian-rajasthani-style-cinematic-music-428685/) |
 | Gujarat | Garba | [Instrumental Garba Song 2025](https://pixabay.com/music/world-free-soul-instrumental-garba-song-2025-405946/) |
