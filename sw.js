@@ -23,7 +23,8 @@ async function audio(r) {
 async function netFirst(r) {
   const c = await caches.open(V);
   try {
-    const net = await fetch(r);
+    // always ask the server whether the page changed, instead of trusting the browser's 10 minute copy
+    const net = await (r.mode === "navigate" ? fetch(r.url, { cache: "no-cache", credentials: "same-origin" }) : fetch(r));
     if (net && (net.ok || net.type === "opaque")) c.put(r, net.clone());
     return net;
   } catch (err) {
