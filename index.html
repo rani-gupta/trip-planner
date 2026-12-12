@@ -2903,6 +2903,39 @@ window.__TUNES={
   try{localize();}catch(e){}
 })();
 
+/* ---------- github.io extras, part 8: shared travel theme (welcome screen and planner) ---------- */
+(function(){
+  const art='<svg xmlns="http://www.w3.org/2000/svg" width="360" height="360" viewBox="0 0 360 360" fill="none" stroke="#D6246E" stroke-opacity=".15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+
+    '<path d="M0 96C50 130 92 70 140 104S214 170 262 130S330 70 360 96" stroke-dasharray="1 10" stroke-width="3"/>'+
+    '<path d="M0 282C40 250 96 320 150 288S236 222 290 262S340 302 360 282" stroke-dasharray="1 10" stroke-width="3"/>'+
+    '<path d="M24 36l46-18-16 44-9-18ZM45 44l25-26"/>'+
+    '<path d="M150 30h44v34h-44ZM162 30v-8h20v8M160 30v34M184 30v34"/>'+
+    '<path d="M282 38h12l6-8h18l6 8h12v30h-54Z"/><circle cx="309" cy="52" r="9"/>'+
+    '<path d="M44 176c0-12 16-22 26-4c6-18 18-18 24 0h8l8-24c5-6 14-2 12 4l-8 3-6 32-6 4v18M96 180v29M60 190v19M46 178v31"/>'+
+    '<path d="M198 210c0-20 4-34 2-48M200 162c-18-10-30 0-32 10M200 162c16-12 30-4 34 8M200 162c-6-18-20-20-28-16M200 162c8-16 20-18 28-12M184 210h34"/>'+
+    '<path d="M268 204l28-46 16 24 12-16 26 38ZM286 176l8 6 8-7"/>'+
+    '<path d="M48 334s-18-18-18-32a18 18 0 0 1 36 0c0 14-18 32-18 32Z"/><circle cx="48" cy="302" r="6"/>'+
+    '<path d="M140 312h70a12 12 0 0 1 12 12v12h-82ZM152 320h14v9h-14ZM176 320h14v9h-14ZM132 344h98"/><circle cx="156" cy="340" r="4"/><circle cx="204" cy="340" r="4"/>'+
+    '<circle cx="300" cy="322" r="22"/><path d="M310 312l-6 14-14 6 6-14Z"/></svg>';
+  document.documentElement.style.setProperty("--travel",'url("data:image/svg+xml,'+encodeURIComponent(art)+'")');
+
+  const toran=document.createElement("div");toran.className="site-toran";toran.setAttribute("aria-hidden","true");
+  let h="";for(let i=0;i<24;i++)h+="<span>"+"<i></i>".repeat(i%2?1:2)+"<b></b></span>";toran.innerHTML=h;
+  document.body.insertAdjacentElement("afterbegin",toran);
+  const css=document.createElement("style");css.textContent=`
+:root{--salt:#FFF4ED;--line:#F1D9D0}
+body{background:var(--travel),radial-gradient(1000px 520px at 100% -10%,var(--accent-soft),transparent 60%),#FFEDE3;background-attachment:scroll}
+.site-toran{display:flex;justify-content:space-between;align-items:flex-start;padding:0 8px;height:44px;border-top:6px solid #12A67E;overflow:hidden}
+.site-toran span{display:flex;flex-direction:column;align-items:center}
+.site-toran i{width:12px;height:12px;border-radius:50%;margin-top:-2px;background:radial-gradient(circle,#FF8A1E 25%,#FFC233 30% 100%)}
+.site-toran span:nth-child(even) i{background:radial-gradient(circle,#FFC233 25%,#FF8A1E 30% 100%)}
+.site-toran b{width:9px;height:14px;background:#12A67E;border-radius:0 80% 0 80%;transform:rotate(45deg);margin-top:2px}
+@media(max-width:700px){.site-toran span:nth-child(n+14){display:none}}
+html body h1{background-image:linear-gradient(90deg,#8E1248,#D6246E 55%,#8E1248)!important}
+.brand{color:#8E1248}`;
+  document.head.appendChild(css);
+})();
+
 /* ---------- github.io extras, part 7: welcome screen (Jaipur theme), first visit only ---------- */
 (function(){
   const srcSel=document.getElementById("srcSel");if(!srcSel)return;
@@ -2924,7 +2957,7 @@ window.__TUNES={
   const rank=v=>(/natural|neural|online/i.test(v.name)?8:0)+(/google/i.test(v.name)?4:0)+(/neerja|swara|heera|kalpana|veena|lekha|female|zira|samantha|aria|jenny|sonia/i.test(v.name)?3:0)+(/[-_]IN/i.test(v.lang)?2:0);
 
   const css=document.createElement("style");css.textContent=`
-.wel{position:fixed;inset:0;z-index:10200;overflow:auto;background:#FFE3D6;color:#2A1A6E;display:flex;flex-direction:column;align-items:center;padding:0 16px 24px;transition:opacity .35s}
+.wel{position:fixed;inset:0;z-index:10200;overflow:auto;background:var(--travel) #FFEDE3;color:#2A1A6E;display:flex;flex-direction:column;align-items:center;padding:0 16px 24px;transition:opacity .35s}
 .wel.out{opacity:0;pointer-events:none}
 .wel-toran{align-self:stretch;margin:0 -16px;height:64px;flex:none;display:flex;justify-content:space-around;align-items:flex-start;border-top:6px solid #12A67E;overflow:hidden}
 .wel-toran span{display:flex;flex-direction:column;align-items:center;transform-origin:top center;animation:welsway 3.2s ease-in-out infinite}
@@ -2951,9 +2984,26 @@ window.__TUNES={
 .wel.talking .ms{display:none}.wel.talking .mo{display:block;animation:weltalk .34s ease-in-out infinite alternate}@keyframes weltalk{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
 .brand{cursor:pointer}
 @media(min-width:720px){.wel-stage{flex-direction:row;gap:30px}.wel-art{width:300px}}
+.wel>*{position:relative}
+.wel .wel-mem{order:9;display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:26px}
+.wel-mem figure{margin:0;width:128px;background:#fff;padding:7px 7px 4px;box-shadow:0 10px 22px rgba(90,20,50,.22);position:relative;animation:welin .7s cubic-bezier(.2,1.4,.4,1) both}
+.wel-mem figure::before{content:"";position:absolute;left:50%;top:-9px;width:46px;height:17px;margin-left:-23px;background:rgba(255,194,51,.75);transform:rotate(-4deg)}
+.wel-mem svg{display:block;width:100%;height:auto}
+.wel-mem figcaption{font:400 14px/1.5 var(--display);text-align:center;color:#2A1A6E}
+.wel-mem .m1{rotate:-6deg}.wel-mem .m2{rotate:5deg;animation-delay:.12s}.wel-mem .m3{rotate:-3deg;animation-delay:.24s}.wel-mem .m4{rotate:6deg;animation-delay:.36s}
+@keyframes welin{from{opacity:0;transform:translateY(24px) scale(.9)}}
+@media(min-width:1200px){.wel .wel-mem{position:static;margin:0;height:0}.wel-mem figure{position:absolute;width:160px}
+  .wel-mem .m1{left:3%;top:120px}.wel-mem .m2{right:3%;top:150px}.wel-mem .m3{left:5%;top:390px}.wel-mem .m4{right:5%;top:420px}}
 @media(prefers-reduced-motion:reduce){.wel *{animation:none!important}}`;
   document.head.appendChild(css);
 
+  const shot=(cls,en,hi,art)=>'<figure class="'+cls+'"><svg viewBox="0 0 120 96">'+art+'</svg><figcaption data-en="'+en+'" data-hi="'+hi+'"></figcaption></figure>';
+  const MEMORIES='<div class="wel-mem" aria-hidden="true">'+
+    shot("m1","Desert nights","रेगिस्तान की रातें",'<rect width="120" height="96" fill="#7A4FB5"/><rect y="34" width="120" height="30" fill="#F2809A"/><circle cx="90" cy="30" r="13" fill="#FFE9A8"/><path d="M0 62Q32 44 66 60T120 56V96H0Z" fill="#D98A45"/><path d="M0 82Q40 66 80 82T120 76V96H0Z" fill="#F0B25C"/><path d="M22 56q3-12 10-4q5-10 11 0h4l4-13q6-3 8 2l-5 2-3 17-3 3v12h-3V65H33v10h-3V63Z" fill="#4A2340"/>')+
+    shot("m2","Snow in Manali","मनाली की बर्फ़",'<rect width="120" height="96" fill="#BFE3FF"/><path d="M-6 74L34 22L62 58L84 30L128 76V96H-6Z" fill="#5C7FB8"/><path d="M23 36L34 22L46 37L39 34L33 40L29 34ZM74 43L84 30L97 44L89 42L84 47L80 41Z" fill="#fff"/><path d="M0 74Q40 64 70 76T120 72V96H0Z" fill="#fff"/><g fill="#1E6B55"><path d="M18 58l9 18H9ZM99 56l10 20H89Z"/></g>')+
+    shot("m3","Golden Temple","स्वर्ण मंदिर",'<rect width="120" height="96" fill="#FFD9A0"/><g fill="#E9A21A"><path d="M36 60V40h48v20Z"/><path d="M48 40q0-20 12-22q12 2 12 22Z"/><path d="M58 18h4V10h-4ZM34 40h10v-8q-5-7-10 0ZM76 40h10v-8q-5-7-10 0Z"/></g><g fill="#fff3c4"><path d="M44 60v-10q4-6 8 0v10ZM56 60V47q4-7 8 0v13ZM68 60v-10q4-6 8 0v10Z"/></g><rect y="60" width="120" height="36" fill="#3E7CB1"/><g stroke="#E9A21A" stroke-width="3" opacity=".75"><path d="M40 68h40M46 76h28M52 84h16"/></g>')+
+    shot("m4","Goa waves","गोवा की लहरें",'<rect width="120" height="96" fill="#9FE0E6"/><circle cx="30" cy="26" r="13" fill="#FFC233"/><rect y="50" width="120" height="30" fill="#1592A6"/><path d="M0 60q10-6 20 0t20 0t20 0t20 0t20 0t20 0" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M0 78Q60 66 120 78V96H0Z" fill="#F4D49A"/><path d="M92 84Q98 56 90 32" fill="none" stroke="#7A4A22" stroke-width="5"/><g fill="#1E8A5A"><path d="M90 32q-22-8-30 10q18-10 30-6ZM90 32q22-10 28 10q-16-10-28-6ZM90 32q-10-22 8-26q-6 12-4 26Z"/></g>')+
+    '</div>';
   let el=null,run=0,typing,hush,leave,inerted=[];
   const lang=()=>state.lang==="hi"?"hi":"en";
   const name=c=>lang()==="hi"&&HI[c]?HI[c]:c;
@@ -2978,6 +3028,7 @@ window.__TUNES={
   }
   function draw(){
     const t=TEXT[lang()];
+    el.querySelectorAll(".wel-mem figcaption").forEach(c=>c.textContent=c.dataset[lang()]);
     q("h2").textContent=t.title;q(".wel-skip").textContent=t.skip;q(".wel-lang").textContent=lang()==="hi"?"EN":"हिं";q(".wel-hear").textContent=t.hear;
     const box=q(".wel-cities");box.innerHTML="";
     TOP.forEach(c=>{const b=document.createElement("button");b.type="button";b.textContent=name(c);b.onclick=()=>pick(c);box.appendChild(b);});
@@ -3000,7 +3051,7 @@ window.__TUNES={
     if(el)return;
     el=document.createElement("div");el.className="wel";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","Welcome to Trip Planner");
     let toran="";for(let i=0;i<13;i++)toran+='<span style="animation-delay:'+(-i*.35)+'s">'+"<i></i>".repeat(i%2?2:4)+"<b></b></span>";
-    el.innerHTML='<div class="wel-toran" aria-hidden="true">'+toran+'</div><div class="wel-tools"><button type="button" class="wel-lang"></button><button type="button" class="wel-skip"></button></div><h2></h2>'+
+    el.innerHTML=MEMORIES+'<div class="wel-toran" aria-hidden="true">'+toran+'</div><div class="wel-tools"><button type="button" class="wel-lang"></button><button type="button" class="wel-skip"></button></div><h2></h2>'+
       '<div class="wel-stage"><svg class="wel-art" viewBox="0 0 300 370" role="img" aria-label="A girl in a Rajasthani lehenga greeting with folded hands">'+ART+'</svg>'+
       '<div class="wel-panel"><div class="wel-bubble" aria-live="polite"></div><button type="button" class="wel-hear"></button><div class="wel-cities"></div></div></div>';
     inerted=[...document.body.children].filter(x=>!x.inert&&!/^(SCRIPT|STYLE)$/.test(x.tagName));inerted.forEach(x=>x.inert=true);
