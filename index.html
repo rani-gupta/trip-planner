@@ -4368,8 +4368,11 @@ localize();
   const has=(t,w)=>/[a-z]/.test(w)?new RegExp("\\b"+w.trim()+"\\b").test(t):t.includes(w.trim());
   const sel=()=>document.getElementById("srcSel");
 
+  // other spellings and older names people actually say
+  const ALIAS={bengaluru:["bangalore","banglore","bangaluru","bengalore","बैंगलोर","बैंगलुरु","बंगलौर","बंगलोर"],mumbai:["bombay","बंबई","बम्बई"],chennai:["madras","मद्रास"],kolkata:["calcutta","कलकत्ता"],pune:["poona","पूना"],delhi:["dilli","देहली"],jaipur:["jaypur","jay pur"],ahmedabad:["ahmadabad","amdavad","अमदावाद"],kochi:["cochin","कोचीन"],prayagraj:["allahabad","इलाहाबाद"],lucknow:["lakhnau","लखनौ"],indore:["indor"],chandigarh:["chandigar"],jodhpur:["jodpur"],udaipur:["udaypur","udai pur"],"mount abu":["mt abu"]};
   function run(heard){
     let t=" "+heard.toLowerCase().replace(/[.,!?।]/g," ")+" ";const did=[];
+    Object.keys(ALIAS).forEach(k=>ALIAS[k].forEach(a=>{t=/[a-z]/.test(a)?t.replace(new RegExp("\\b"+a+"\\b","g"),k):t.split(a).join(k);}));
     if(/english|अंग्रेज़ी|अंग्रेजी|इंग्लिश/.test(t)&&state.lang==="hi"){document.getElementById("langBtn").click();return ["Language: English"];}
     if(/hindi|हिंदी|हिन्दी/.test(t)&&state.lang!=="hi"){document.getElementById("langBtn").click();return ["भाषा: हिंदी"];}
 
@@ -4379,6 +4382,25 @@ localize();
       names.forEach(n=>{if(!has(t,n))return;const going=new RegExp("(show|to|visit|trip)\\s+"+n).test(t)||new RegExp(n+"\\s*(घूम|दिखा|की यात्रा)").test(t);if(!going){city=c;t=t.replace(n," ");}});});
     if(city&&city!==state.src){sel().value=city;sel().onchange();}
     if(city)did.push(L("Starting from "+city,(HI[city]||city)+" से शुरू"));
+
+    // dates: "25 to 30", "25 se 30", "leave on 27", "come back on 30", with an optional month
+    const MONTHS=[["january","jan","जनवरी"],["february","feb","फरवरी","फ़रवरी"],["march","मार्च"],["april","अप्रैल"],["may","मई"],["june","जून"],["july","जुलाई"],["august","अगस्त"],["september","सितंबर"],["october","अक्टूबर"],["november","नवंबर"],["december","दिसंबर","दिसम्बर"]];
+    const mi=MONTHS.findIndex((m,i)=>m.some(w=>has(t,w)&&!(i===4&&w==="may"&&!/\d\s*(st|nd|rd|th)?\s+may\b|\bmay\s+\d|in may|month/.test(t))));
+    const d=t.replace(/(\d)\s*(st|nd|rd|th)\b/g,"$1").replace(/तारीख़|तारीख|\btarikh\b/g," ");
+    const M="(?:\\s*(?:january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|dec|जनवरी|दिसंबर|दिसम्बर))?";
+    const both=d.match(new RegExp("\\b(\\d{1,2})"+M+"\\s*(?:to|till|until|and|se|-|–|से|2)\\s*(\\d{1,2})\\b(?!\\s*(?:people|persons|members|लोग))"));
+    const one=re=>{const x=d.match(re);return x?+x[1]:0;};
+    const out=one(/(?:leave|leaving|depart|start date|going on|जाना|निकलना)\D{0,14}?\b(\d{1,2})\b(?!\s*(?:people|persons|लोग))/),home=one(/(?:return|come back|back on|coming back|end date|वापस|वापसी)\D{0,14}?\b(\d{1,2})\b/);
+    let a=both?+both[1]:out,b=both?+both[2]:home;
+    if(mi>=0&&mi!==state.month){const x=document.querySelector('[data-mo="'+mi+'"]');if(x){x.click();did.push(L("Month: "+MONTHS[mi][0][0].toUpperCase()+MONTHS[mi][0].slice(1),"महीना: "+MONTHS[mi][MONTHS[mi].length-1]));}}
+    if(a||b){
+      const last=new Date(yr(state.month),state.month+1,0).getDate(),from=a||state.start,to=b||(state.endSet&&state.end>from?state.end:0);
+      if(from<1||from>last||to>last||(to&&to<=from))did.push(L("Those dates don't work. Say the day you leave, then the day you come back","ये तारीख़ें नहीं चलेंगी। पहले जाने की, फिर लौटने की तारीख़ बोलें"));
+      else if(to&&to-from>8)did.push(L("A trip here can be up to 9 days","यात्रा ज़्यादा से ज़्यादा 9 दिन की हो सकती है"));
+      else{const need=to||from;if(from<state.win||need>state.win+8)state.win=Math.max(1,Math.min(last-8,from));
+        state.start=from;if(to){state.end=to;state.endSet=true;}else state.endSet=false;render();
+        did.push(to?L("Dates: "+from+" to "+to,"तारीख़: "+from+" से "+to):L("Leaving on "+from,from+" को जाना"));}
+    }
 
     const st=Object.keys(STATES).find(s=>STATES[s].some(w=>has(t,w)));
     const trip=!st&&TRIPS.find(x=>x.name.toLowerCase().split(/[^a-z]+/).filter(w=>w.length>3&&!/safari|lion|havelis|statue|unity|north|south/.test(w)).concat(HI[x.name]?HI[x.name].split(/[^ऀ-ॿ]+/).filter(w=>w.length>2):[]).some(w=>has(t,w)));
@@ -4396,6 +4418,9 @@ localize();
 
     if(/\bmap\b|नक्शा|नक़्शा|मैप/.test(t)){const b=document.querySelector(".tm-open");if(b){b.click();did.push(L("Opening the map","नक्शा खोल रहे हैं"));}}
     else{const tab=Object.keys(TAB).find(k=>TAB[k].some(w=>has(t,w)));const a=tab&&document.querySelector('.tabs a[href="'+tab+'"]');if(a){a.click();did.push(a.textContent.trim());}}
+    // a start city that is not in the list gets a plain answer rather than "didn't understand"
+    const from=!did.length&&t.match(/\bfrom\s+([a-z]{3,})/);
+    if(from&&!/^(january|february|march|april|may|june|july|august|september|october|november|december)$/.test(from[1]))did.push(L("I don't have "+from[1][0].toUpperCase()+from[1].slice(1)+" as a start city yet. Pick one from Start from","यह शहर अभी सूची में नहीं है। Start from में से चुनें"));
     return did;
   }
   window.__voice=run;
@@ -4411,7 +4436,7 @@ localize();
   new MutationObserver(name).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
   let timer=0,rec=null,quiet=null;
   const show=(head,text,ms)=>{clearTimeout(timer);box.innerHTML="";const b=document.createElement("b");b.textContent=head;box.append(b,text);box.hidden=false;if(ms)timer=setTimeout(()=>box.hidden=true,ms);};
-  const tryThis=()=>L('Try: "Start from Delhi", "We are 6 people", "Go by train", "Open the map".','बोलें: "दिल्ली से", "हम 6 लोग", "ट्रेन से", "नक्शा दिखाओ"।');
+  const tryThis=()=>L('Try: "Start from Delhi", "We are 6 people", "Go by train", "Change date 25 to 30".','बोलें: "दिल्ली से", "हम 6 लोग", "ट्रेन से", "25 से 30 तारीख़"।');
   const done=()=>{btn.classList.remove("on");rec=null;if(quiet){quiet.play().catch(()=>{});quiet=null;}};
   btn.onclick=()=>{
     if(rec){rec.abort();done();box.hidden=true;return;}
