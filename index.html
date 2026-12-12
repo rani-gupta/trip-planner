@@ -4355,6 +4355,78 @@ localize();
   // after the welcome screen, so the two do not sit on top of each other
   const wait=()=>document.querySelector(".wel")?setTimeout(wait,500):setTimeout(show,700);setTimeout(wait,900);
 })();
+
+/* ---------- speak a command: start city, trip, state, people, travel mode, map, sections, language ---------- */
+(()=>{
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const L=(en,hi)=>state.lang==="hi"?hi:en;
+  const STATES={"Gujarat":["gujarat","गुजरात"],"Rajasthan":["rajasthan","राजस्थान"],"Uttar Pradesh":["uttar pradesh"," यूपी","उत्तर प्रदेश"],"Uttarakhand":["uttarakhand","उत्तराखंड"],"Himachal Pradesh":["himachal","हिमाचल"],"Punjab":["punjab","पंजाब"],"Kerala":["kerala","केरल"],"Goa":["goa","गोवा"],"Madhya Pradesh":["madhya pradesh","मध्य प्रदेश"],"Jammu and Kashmir":["jammu","kashmir","जम्मू","कश्मीर"]};
+  const NUM={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,"एक":1,"दो":2,"तीन":3,"चार":4,"पांच":5,"पाँच":5,"छह":6,"छः":6,"सात":7,"आठ":8,"नौ":9,"दस":10,"ग्यारह":11,"बारह":12};
+  const MODE={train:["train","rail","ट्रेन","रेल"],bus:["bus","बस"],car:["by car","car","कार","गाड़ी"],flight:["flight","plane","fly","air","फ्लाइट","हवाई","प्लेन"]};
+  const TAB={"#compare":["compare","तुलना"],"#stay-eat":["hotel","stay","food","खाना","ठहर","होटल"],"#tips":["tips","सुझाव"],"#book":["book","pack","बुक","पैक"],"#plan":["day plan","दिन की योजना"]};
+  // words are matched whole, so "car" is not found inside "Carry"
+  const has=(t,w)=>/[a-z]/.test(w)?new RegExp("\\b"+w.trim()+"\\b").test(t):t.includes(w.trim());
+  const sel=()=>document.getElementById("srcSel");
+
+  function run(heard){
+    let t=" "+heard.toLowerCase().replace(/[.,!?।]/g," ")+" ";const did=[];
+    if(/english|अंग्रेज़ी|अंग्रेजी|इंग्लिश/.test(t)&&state.lang==="hi"){document.getElementById("langBtn").click();return ["Language: English"];}
+    if(/hindi|हिंदी|हिन्दी/.test(t)&&state.lang!=="hi"){document.getElementById("langBtn").click();return ["भाषा: हिंदी"];}
+
+    // start city: any city in the list, unless the words clearly ask to go there
+    let city="";
+    [...sel().options].map(o=>o.value).forEach(c=>{const names=[c.toLowerCase(),HI[c]].filter(Boolean);
+      names.forEach(n=>{if(!has(t,n))return;const going=new RegExp("(show|to|visit|trip)\\s+"+n).test(t)||new RegExp(n+"\\s*(घूम|दिखा|की यात्रा)").test(t);if(!going){city=c;t=t.replace(n," ");}});});
+    if(city&&city!==state.src){sel().value=city;sel().onchange();}
+    if(city)did.push(L("Starting from "+city,(HI[city]||city)+" से शुरू"));
+
+    const st=Object.keys(STATES).find(s=>STATES[s].some(w=>has(t,w)));
+    const trip=!st&&TRIPS.find(x=>x.name.toLowerCase().split(/[^a-z]+/).filter(w=>w.length>3&&!/safari|lion|havelis|statue|unity|north|south/.test(w)).concat(HI[x.name]?HI[x.name].split(/[^ऀ-ॿ]+/).filter(w=>w.length>2):[]).some(w=>has(t,w)));
+    if(st){const b=document.querySelector('[data-st="'+st+'"]');if(b){b.click();did.push(L("Showing "+st,(HI[st]||st)+" दिखा रहे हैं"));}}
+    if(trip){state.trip=trip.id;if(!trip.variants.some(v=>v.mode===state.mode))state.mode=trip.variants[0].mode;render();did.push(L("Trip: "+trip.name,"यात्रा: "+(HI[trip.name]||trip.name)));}
+
+    const m=t.match(/(\d+|[a-z]+|[ऀ-ॿ]+)\s+(?:of us|people|persons?|members?|adults|travellers|लोग|सदस्य|जन)/)||t.match(/(?:we are|हम)\s+(\d+|[a-z]+|[ऀ-ॿ]+)/);
+    const n=m&&(+m[1]||NUM[m[1]]);
+    if(n&&n>1&&n<=12){const g=GROUP[state.group];if(n<g.min||n>g.max)state.group=n===2?"couple":n>=GROUP.family.min&&n<=GROUP.family.max?"family":"friends";state.people=n;render();did.push(L(n+" people",n+" लोग"));}
+
+    const mode=Object.keys(MODE).find(k=>MODE[k].some(w=>has(t,w)));
+    if(mode){const b=[...document.querySelectorAll('[data-m="'+mode+'"]')].find(x=>!x.classList.contains("na"));
+      if(b){b.click();did.push(L("Going by "+mode,({train:"ट्रेन",bus:"बस",car:"कार",flight:"फ्लाइट"})[mode]+" से"));}
+      else did.push(L("No "+mode+" option for this trip","इस यात्रा में यह साधन नहीं है"));}
+
+    if(/\bmap\b|नक्शा|नक़्शा|मैप/.test(t)){const b=document.querySelector(".tm-open");if(b){b.click();did.push(L("Opening the map","नक्शा खोल रहे हैं"));}}
+    else{const tab=Object.keys(TAB).find(k=>TAB[k].some(w=>has(t,w)));const a=tab&&document.querySelector('.tabs a[href="'+tab+'"]');if(a){a.click();did.push(a.textContent.trim());}}
+    return did;
+  }
+  window.__voice=run;
+  if(!SR)return; // the button is only shown where the browser can listen
+
+  const css=document.createElement("style");css.textContent=".vbtn{position:fixed;right:14px;bottom:96px;z-index:60;width:58px;height:58px;border-radius:50%;border:3px solid #fff;cursor:pointer;display:grid;place-items:center;background:linear-gradient(135deg,#FF7A2F,#E0267A,#7A2BD6);box-shadow:0 8px 22px rgba(120,20,70,.4)}.vbtn.on{animation:vpulse 1.2s ease-out infinite}@keyframes vpulse{0%{box-shadow:0 0 0 0 rgba(224,38,122,.6)}100%{box-shadow:0 0 0 18px rgba(224,38,122,0)}}.vsay{position:fixed;right:14px;bottom:164px;z-index:60;max-width:min(86vw,320px);background:#FFFAF6;color:#3A1526;border:1.5px solid #F3C3C9;border-radius:16px;padding:10px 14px;font-size:14px;box-shadow:0 12px 28px rgba(58,21,38,.28)}.vsay b{display:block;font:400 17px var(--display);color:#6E1239}.vsay[hidden]{display:none}@media(min-width:861px){.vbtn{bottom:22px}.vsay{bottom:90px}}@media(prefers-reduced-motion:reduce){.vbtn.on{animation:none}}@media print{.vbtn,.vsay{display:none}}";
+  document.head.appendChild(css);
+  const btn=document.createElement("button");btn.type="button";btn.className="vbtn";
+  btn.innerHTML='<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+  const box=document.createElement("div");box.className="vsay";box.hidden=true;box.setAttribute("role","status");
+  document.body.append(box,btn);
+  const name=()=>btn.setAttribute("aria-label",L("Speak a command","बोलकर बताएँ"));name();
+  new MutationObserver(name).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+  let timer=0,rec=null,quiet=null;
+  const show=(head,text,ms)=>{clearTimeout(timer);box.innerHTML="";const b=document.createElement("b");b.textContent=head;box.append(b,text);box.hidden=false;if(ms)timer=setTimeout(()=>box.hidden=true,ms);};
+  const tryThis=()=>L('Try: "Start from Delhi", "We are 6 people", "Go by train", "Open the map".','बोलें: "दिल्ली से", "हम 6 लोग", "ट्रेन से", "नक्शा दिखाओ"।');
+  const done=()=>{btn.classList.remove("on");rec=null;if(quiet){quiet.play().catch(()=>{});quiet=null;}};
+  btn.onclick=()=>{
+    if(rec){rec.abort();done();box.hidden=true;return;}
+    // music would be picked up by the microphone, so it waits
+    const au=window.__music&&window.__music.au;if(au&&!au.paused){au.pause();quiet=au;}
+    rec=new SR();rec.lang=state.lang==="hi"?"hi-IN":"en-IN";rec.interimResults=false;rec.maxAlternatives=1;
+    let got=false;
+    rec.onresult=e=>{got=true;const said=e.results[0][0].transcript,did=run(said);
+      show('"'+said+'"',did.length?did.join(". "):L("I didn't understand that. ","समझ नहीं आया। ")+tryThis(),6000);};
+    rec.onerror=e=>{got=true;if(e.error==="aborted")return;
+      show(L("Could not listen","सुन नहीं पाए"),e.error==="not-allowed"||e.error==="service-not-allowed"?L("Allow the microphone for this site, then tap again.","इस साइट के लिए माइक की अनुमति दें, फिर दबाएँ।"):e.error==="network"?L("This needs an internet connection.","इसके लिए इंटरनेट चाहिए।"):L("I didn't hear anything. Tap and try again.","कुछ सुनाई नहीं दिया। फिर दबाएँ।"),6000);};
+    rec.onend=()=>{if(!got)box.hidden=true;done();};
+    try{rec.start();btn.classList.add("on");show(L("Listening…","सुन रहे हैं…"),tryThis());}catch(e){done();}
+  };
+})();
 </script>
 </body>
 </html>
