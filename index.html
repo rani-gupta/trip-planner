@@ -3663,8 +3663,20 @@ const P={
  shekh:{sky:["#F29A5A","#FFE3AE"],far:"#B9745A",land:"#E3B062",line:"#C08A34",g:"sand",orb:"sun",air:"none",mover:()=>cart("#5B3318"),
   art:()=>r(-140,-112,280,112,"#F6DDB0")+r(-150,-122,300,12,"#B3261E")+r(-140,-64,280,7,"#1F7A8C")+r(-140,-10,280,10,"#B3261E")+many(9,i=>p("M"+(-132+i*30)+"-70v-20q10-18 20 0v20Z",i%2?"#1F7A8C":"#D6246E")+c(-122+i*30,-103,4,i%2?"#D6246E":"#2E8B3D"))+many(8,i=>Math.abs(i-3.5)<1?"":p("M"+(-128+i*34)+"-12v-26q9-14 18 0v26Z","#7A4A26"))+p("M-28 0v-44q28-34 56 0V0Z","#6B2E12")+p("M-1 0v-60","none",' stroke="#F2C14E" stroke-width="2"')+dome(-116,-122,18,"#D9964A")+dome(116,-122,18,"#D9964A")+dome(0,-122,27,"#E5A95B")+tree(-190,.8,"#7E8C3A")},
  bikchit:{sky:["#7A2E7A","#FF9E5A"],far:"#8A3E5A",land:"#C97F38",line:"#9E5A1C",g:"sand",orb:"sun",air:"none",mover:()=>g(at(0,0,camel("#4A2410"))+at(72,0,camel("#4A2410"),.85)),
-  art:()=>p("M-200 0L-150-40H160L200 0Z","#7A3A26")+r(-160,-72,150,34,"#B8603A")+many(8,i=>r(-160+i*20,-80,11,8,"#B8603A"))+dome(-132,-72,17,"#E8975C")+dome(-46,-72,17,"#E8975C")+many(5,i=>r(-146+i*27,-62,9,18,"#4A1E12",' rx="4"'))+r(30,-52,70,14,"#A85432")+many(5,i=>r(43-i*.8,-72-i*18,44+i*1.6,15,i%2?"#E9B47A":"#D9975C")+r(58,-68-i*18,14,9,"#6B2E12",' rx="4"')+r(38-i,-75-i*18,54+i*2,4,"#8C4A2F"))+dome(65,-152,18,"#E9B47A")+flag(65,-179,"#D6246E")}
+  art:()=>p("M-200 0L-150-40H160L200 0Z","#7A3A26")+r(-160,-72,150,34,"#B8603A")+many(8,i=>r(-160+i*20,-80,11,8,"#B8603A"))+dome(-132,-72,17,"#E8975C")+dome(-46,-72,17,"#E8975C")+many(5,i=>r(-146+i*27,-62,9,18,"#4A1E12",' rx="4"'))+r(30,-52,70,14,"#A85432")+many(5,i=>r(43-i*.8,-72-i*18,44+i*1.6,15,i%2?"#E9B47A":"#D9975C")+r(58,-68-i*18,14,9,"#6B2E12",' rx="4"')+r(38-i,-75-i*18,54+i*2,4,"#8C4A2F"))+dome(65,-152,18,"#E9B47A")+flag(65,-179,"#D6246E")},
+ mp:{sky:["#5B2A80","#F59A5B"],far:"#4E2766",land:"#2E6F8C",line:"#A8DCE4",g:"water",orb:"sun",air:"diya",mover:()=>boat("#7A2E1C"),
+  // left: Omkareshwar's island temple and footbridge; middle: Mahakaleshwar at Ujjain; right: Rajwada at Indore
+  art:()=>p("M-250 0q20-52 74-56q52 4 70 56Z","#4F7A3E")+at(-180,-52,spire(0,42,70,"#F3D9B0","#C97F38"))+flag(-180,-126,"#F2891C")+r(-214,-58,22,18,"#F3D9B0")+dome(-203,-58,11,"#F3D9B0")+p("M-140-22Q-112-2-84-22","none",' stroke="#B3261E" stroke-width="3"')+r(-142,-44,4,44,"#6B2E12")+r(-86,-44,4,44,"#6B2E12")+p("M-140-44Q-112-14-84-44","none",' stroke="#F6E3C0" stroke-width="2"')
+   +r(-86,-12,300,12,"#B06A5A")+r(-74,-24,150,12,"#C98270")+r(-64,-62,130,38,"#F1C9A0")+at(2,-60,spire(0,60,112,"#E9B47A","#8C3B22"))+at(-42,-60,spire(0,30,58,"#F1C9A0","#B06A3A"))+at(46,-60,spire(0,30,58,"#F1C9A0","#B06A3A"))+many(5,i=>r(-56+i*25,-52,12,26,"#7A3E1C",' rx="6"'))+flag(2,-178,"#F2891C")
+   +r(104,-58,96,46,"#8C5A3A")+r(114,-112,76,54,"#F6E3C0")+r(124,-142,56,30,"#F6E3C0")+p("M118-142l34-22 34 22Z","#7A2E1C")+many(3,j=>r(114,-112+j*18,76,3,"#8C4A2F"))+many(12,i=>r(120+(i%4)*18,-106+Math.floor(i/4)*18,9,11,"#6B2E12",' rx="4"'))+many(3,i=>r(131+i*17,-136,9,16,"#6B2E12",' rx="4"'))+p("M140-12v-26q12-16 24 0v26Z","#4A1E12")+many(4,i=>r(110+i*23,-50,9,18,"#4A1E12",' rx="4"'))}
 };
+
+/* corrections so each picture shows only what is really seen there in December */
+const base=id=>S.find(x=>x.id===id);
+const raft=g(p("M-44-10h88q6 4 0 9l-10 5h-68l-10-5q-6-5 0-9Z","#E8641E")+many(4,i=>{const x=-28+i*19;return r(x-5,-22,10,13,"#1F4E8C")+c(x,-27,5.5,"#FFD23F")+'<line x1="'+(x+4)+'" y1="-18" x2="'+(x+15)+'" y2="6" stroke="#3A1E10" stroke-width="2"/>';}));
+P.agra=Object.assign({},base("up"),{air:"none",mover:()=>g("")});
+P.uk=Object.assign({},base("uk"),{mover:()=>raft});
+P.vd=Object.assign({},base("jk"),{air:"none",g:"grass",land:"#66764A",line:"#8A9A66"});
 
 /* light from the top left: every flat colour becomes a soft gradient, so shapes look rounded */
 const mix=(h,to,k)=>"#"+[1,3,5].map(i=>Math.round(parseInt(h.substr(i,2),16)*(1-k)+to*k).toString(16).padStart(2,"0")).join("");
@@ -4270,7 +4282,7 @@ localize();
 /* ---------- two tips on the first visit, and a tracking link on train legs ---------- */
 (()=>{
   const L=(en,hi)=>state.lang==="hi"?hi:en;
-  const css=document.createElement("style");css.textContent=".tour{position:absolute;z-index:800;width:min(92vw,420px);display:flex;gap:14px;align-items:center;background:#fff;color:#3A1526;border-radius:22px;padding:16px;box-shadow:0 10px 30px rgba(58,21,38,.3)}.tour svg{width:76px;height:76px;flex:none}.tour div{flex:1}.tour b{display:block;font:400 18px var(--display)}.tour p{margin:2px 0 10px;font-size:14px}.tour button{font:800 13.5px var(--body);cursor:pointer;border-radius:99px;border:1.5px solid #6E1239;background:#FFFAF6;color:#6E1239;padding:5px 16px;margin-right:8px}.tour small{float:right;color:#7A5566;padding-top:6px}.tour-lit{outline:4px solid #FFC93C!important;outline-offset:4px}.track{font-weight:800;color:#6E1239;text-underline-offset:3px;align-self:center}";
+  const css=document.createElement("style");css.textContent=".tour{position:absolute;z-index:800;width:min(92vw,420px);display:flex;gap:14px;align-items:center;background:#fff;color:#3A1526;border-radius:22px;padding:16px;box-shadow:0 10px 30px rgba(58,21,38,.3)}.tour svg{width:76px;height:76px;flex:none}.tour div{flex:1}.tour b{display:block;font:400 18px var(--display)}.tour p{margin:2px 0 10px;font-size:14px}.tour button{font:800 13.5px var(--body);cursor:pointer;border-radius:99px;border:1.5px solid #6E1239;background:#FFFAF6;color:#6E1239;padding:5px 16px;margin-right:8px}.tour small{float:right;display:flex;gap:5px;padding-top:12px}.tour small i{width:8px;height:8px;border-radius:50%;background:#F3C3C9}.tour small i.on{background:#A81F5C}.tour-lit{outline:4px solid #FFC93C!important;outline-offset:4px}.track{font-weight:800;color:#6E1239;text-underline-offset:3px;align-self:center}";
   document.head.appendChild(css);
   const CITY_ART='<svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="44" fill="#BFE3FF"/><circle cx="70" cy="28" r="9" fill="#FFC93C"/><path d="M16 74V46h14V34q9-14 18 0v12h10V40h20v34z" fill="#E86A8A"/><path d="M30 34q9-18 18 0z" fill="#B0175A"/><path d="M22 74V60q4-7 8 0v14zM38 74V56q5-9 10 0v18zM62 74V60q5-8 10 0v14z" fill="#6E1239"/><path d="M10 74h76v6H10z" fill="#3A1526"/></svg>';
   const STEPS=[
@@ -4283,7 +4295,7 @@ localize();
     const s=STEPS[n],el=s&&s.at();if(!el||!el.offsetParent)return end();
     lit=el;el.classList.add("tour-lit");if(n)el.scrollIntoView({block:"center",behavior:"smooth"});
     card=document.createElement("div");card.className="tour";card.setAttribute("role","dialog");card.setAttribute("aria-label",L(s.t[0],s.t[1]));
-    card.innerHTML=s.art()+'<div><b>'+L(s.t[0],s.t[1])+'</b><p>'+L(s.p[0],s.p[1])+'</p><button type="button" data-next>'+(n?L("Got it","ठीक है"):L("Next","आगे"))+'</button>'+(n?"":'<button type="button" data-skip>'+L("Skip","छोड़ें")+'</button>')+'<small>'+(n+1)+'/2</small></div>';
+    card.innerHTML=s.art()+'<div><b>'+L(s.t[0],s.t[1])+'</b><p>'+L(s.p[0],s.p[1])+'</p><button type="button" data-next>'+(n?L("Got it","ठीक है"):L("Next","आगे"))+'</button>'+(n?"":'<button type="button" data-skip>'+L("Skip","छोड़ें")+'</button>')+'<small role="img" aria-label="'+L("Tip ","सुझाव ")+(n+1)+'/2"><i'+(n?"":" class=on")+'></i><i'+(n?" class=on":"")+'></i></small></div>';
     document.body.appendChild(card);
     const r=el.getBoundingClientRect(),w=card.offsetWidth;
     card.style.left=Math.max(8,Math.min(r.left+scrollX,scrollX+document.documentElement.clientWidth-w-8))+"px";
