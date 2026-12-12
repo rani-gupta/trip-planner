@@ -21,6 +21,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-off
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 </style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" crossorigin="anonymous">
 </head>
 <body>
 <div class="gal" id="gal" hidden role="dialog" aria-modal="true" aria-labelledby="gtitle"><div class="gstage"><button type="button" class="gclose" aria-label="Close">&times;</button><h3 class="gtitle" id="gtitle"></h3>
@@ -2636,5 +2637,93 @@ window.__TUNES={
 "goa":"audio/goa.mp3",
 "kerala":"audio/kerala.mp3"
 };window.__tunesReady&&window.__tunesReady();</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" crossorigin="anonymous"></script>
+<script>
+/* ---------- github.io extras: real photos from Wikimedia Commons + route map (not in the claude.ai artifact) ---------- */
+(function(){
+  /* ===== photos ===== */
+  const _phWrap=phWrap;
+  // places (not hotels) open the in-page gallery; photos are looked up on first tap
+  phWrap=function(name,kind,ctx){
+    if(!name||kind==="hotel"||NOPH.test(name)||NOPH2.test(name)||/→/.test(name))return _phWrap(name,kind,ctx);
+    const q=String(name).replace(/&/g,"&amp;").replace(/"/g,"&quot;");
+    return `<span class="ph phx" data-ph="${q}" data-kind="${kind||"place"}" role="button" tabindex="0" aria-label="Photos of ${q}">${name}</span>`;
+  };
+  const region=()=>{try{const t=TRIPS.find(x=>x.id===state.trip);return t?t.region.replace(/ by car$/,""):"";}catch(e){return "";}};
+  const strip=h=>{const d=document.createElement("div");d.innerHTML=String(h||"");return d.textContent.replace(/\s+/g," ").trim();};
+  const BAD=/\b(map|locator|logo|flag|emblem|seal|diagram|chart|plan of|stamp|coin)\b/i;
+  async function commons(term){
+    const u="https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=12"+
+      "&gsrsearch="+encodeURIComponent(term+" filetype:bitmap")+"&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=960"+
+      "&iiextmetadatafilter=Artist|LicenseShortName";
+    const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),8000);
+    try{const r=await fetch(u,{signal:ctl.signal});const j=await r.json();
+      return Object.values((j.query||{}).pages||{}).sort((a,b)=>a.index-b.index).filter(p=>p.imageinfo&&!BAD.test(p.title)).map(p=>{
+        const ii=p.imageinfo[0],m=ii.extmetadata||{},title=p.title.replace(/^File:/,"").replace(/\.[a-z0-9]+$/i,"").replace(/_/g," ").replace(/\.(jpe?g|png)\b/gi,"")
+          .replace(/\b(\d{3,}|[A-Z]{1,4}\d[A-Z\d]*|DSC\w*|IMG\w*|panoramio|\(\d+\)|[A-Z][a-z]{2}\d{2})\b/g,"").replace(/\s*[-,]\s*(?=[-,]|$)/g,"").replace(/\s{2,}/g," ").replace(/^[\s,\-·]+|[\s,\-·]+$/g,"")||"Photo";
+        const who=strip(m.Artist&&m.Artist.value).slice(0,60),lic=strip(m.LicenseShortName&&m.LicenseShortName.value);
+        return {src:ii.thumburl||ii.url,cap:(title.length>70?title.slice(0,68)+"…":title)+" · "+[who,lic].filter(Boolean).join(", ")+" · Wikimedia Commons"};
+      }).slice(0,8);}
+    catch(e){return null;}finally{clearTimeout(t);}
+  }
+  const GEN=/^(village|villages|museum|temple|temples|lake|fort|palace|beach|market|bazaar|sunrise|sunset|walk|ride|rides|show|view|viewpoint|point|garden|gardens|river|salt|camel|cart|permit|morning|evening|darshan|aarti|boat|city|white|black|night|light|sound|house|hill|hills|ghat|ghats|road|street|food|stall|stalls|shopping|tour|trip|safari|ceremony|main|great|from|with|into|over|near|local|famous|sacred|ancient|desert|dunes|sand|holy|cafe|cafes|lunch|dinner|breakfast|thali|stay|camp|tent|tents|hotel|area|centre|center|park|national|wildlife|dam|falls|waterfall|cave|caves|old|new|the|and|top|day|fun|bus|car|sea|via|ride|kund|mandir|masjid|mosque|church|bagh|mahal|darwaza|stepwell|tomb|jain|hindu|bridge|gate|tower)$/;
+  // activity words that describe what you do there, not the place: left out of the search
+  const ACT=/\b(early|morning|evening|night|darshan|aarti|walk|walks|ride|rides|boat|sunrise|sunset|show|visit|tour|shopping|permit|trip|safari|lunch|dinner|breakfast|stroll|dip|light and sound|sound and light|on the|at the|in the)\b/gi;
+  const busy=new Set();
+  async function load(el){
+    const name=el.dataset.ph;if(busy.has(name))return;busy.add(name);el.classList.add("phload");
+    const main=name.split(/\s+\+\s+|\s+and\s+|,\s*|\s*\(/)[0].replace(ACT,"").replace(/\s+/g," ").trim()||name;
+    // only words that name this place count: a photo must have one of them in its title
+    const key=main.toLowerCase().split(/[^a-z]+/).filter(w=>w.length>=3&&!GEN.test(w));
+    let list=[];
+    if(key.length){
+      const ok=p=>{const t=p.cap.toLowerCase().split(" · ")[0];return key.some(w=>new RegExp("\\b"+w+"\\b").test(t));};
+      list=await commons(main+" "+region());
+      if(list){list=list.filter(ok);if(list.length<3){const more=await commons(main);if(more)list=list.concat(more.filter(ok).filter(p=>!list.some(q=>q.src===p.src))).slice(0,8);}}
+    }
+    busy.delete(name);el.classList.remove("phload");
+    if(list===null)return; // offline: the gallery shows its illustration and Google Images link
+    PHOTOS[name]=list;el.click();
+  }
+  // runs before the gallery's own handlers, so the photos are in PHOTOS when it opens
+  window.addEventListener("click",e=>{const el=e.target.closest&&e.target.closest(".phx");if(!el||(PHOTOS[el.dataset.ph]))return;e.preventDefault();e.stopImmediatePropagation();load(el);},true);
+  window.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const el=e.target.closest&&e.target.closest(".phx");if(!el||PHOTOS[el.dataset.ph])return;e.preventDefault();e.stopImmediatePropagation();load(el);},true);
+  const pcss=document.createElement("style");pcss.textContent=`.phx.phload{opacity:.55;cursor:progress}.phx.phload::after{animation:spin 1s linear infinite}`;document.head.appendChild(pcss);
+  Object.assign(HIT,{"Verified photos of this place are not loaded in the planner. See real photos instead.":"इस जगह की फ़ोटो नहीं मिलीं। असली फ़ोटो यहाँ देखें।"});
+
+  /* ===== route map ===== */
+  const LL={Agra:[27.18,78.02],Ahmedabad:[23.02,72.57],Ajmer:[26.45,74.64],Alleppey:[9.49,76.33],Amritsar:[31.63,74.87],Ayodhya:[26.8,82.2],
+    Bhawan:[33.03,74.95],Bhuj:[23.25,69.67],Bikaner:[28.02,73.31],Bundi:[25.44,75.64],Chandigarh:[30.73,76.78],Chittorgarh:[24.88,74.62],
+    Gir:[21.17,70.6],Haridwar:[29.95,78.16],Indore:[22.72,75.86],Jaipur:[26.91,75.79],Jaisalmer:[26.92,70.91],Jodhpur:[26.24,73.02],
+    Katra:[32.99,74.93],Kevadia:[21.88,73.72],Kochi:[9.96,76.24],Kumbhalgarh:[25.15,73.59],Manali:[32.24,77.19],Mandawa:[28.06,75.15],
+    Mathura:[27.49,77.67],"Mount Abu":[24.59,72.71],Munnar:[10.09,77.06],Nawalgarh:[27.85,75.27],"North Goa":[15.55,73.76],"Old Goa":[15.5,73.91],
+    Omkareshwar:[22.24,76.15],Patan:[23.85,72.13],Prayagraj:[25.44,81.85],Pushkar:[26.49,74.55],Ranthambore:[26.02,76.35],Rishikesh:[30.09,78.27],
+    "Sam dunes":[26.83,70.51],Solang:[32.32,77.16],Somnath:[20.89,70.4],"South Goa":[15.15,74.0],Udaipur:[24.59,73.71],Ujjain:[23.18,75.78],
+    Vrindavan:[27.58,77.7],Wagah:[31.6,74.57],"White Rann":[23.83,69.65]};
+  try{Object.keys(CITY).forEach(c=>{if(!LL[c])LL[c]=[CITY[c][0],CITY[c][1]];});}catch(e){}
+  const route=document.getElementById("route");if(!route||!window.L)return;
+  const box=document.createElement("div");box.className="tmap";box.innerHTML='<div class="tmap-h"><b>Route map</b><small>Straight lines between stops, not the road. Tap a pin for its name.</small></div><div id="tmap" role="region" aria-label="Route map"></div>';
+  route.insertAdjacentElement("afterend",box);
+  const mcss=document.createElement("style");mcss.textContent=`.tmap{margin:12px 0 4px;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}.tmap-h{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;padding:10px 16px}.tmap-h b{font-size:16px}.tmap-h small{color:var(--muted);font-size:13px}#tmap{height:clamp(260px,42vw,380px);z-index:0}.tpin{width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);display:grid;place-items:center;font:800 12px/1 var(--body)}.tpin.home{background:#1c1740}`;document.head.appendChild(mcss);
+  const map=L.map("tmap",{scrollWheelZoom:false,attributionControl:true});
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:15,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
+  const layer=L.layerGroup().addTo(map);let lastKey="";
+  function draw(){
+    const names=[...route.querySelectorAll(".stops span")].map(s=>s.textContent.trim());
+    const pts=names.map(n=>LL[n]||LL[n.replace(/^.*\s/,"")]).map((p,i)=>p&&{p,n:names[i],i}).filter(Boolean);
+    const key=pts.map(x=>x.n).join(">")+getComputedStyle(document.documentElement).getPropertyValue("--accent");if(key===lastKey)return;lastKey=key;
+    layer.clearLayers();box.hidden=pts.length<2;if(box.hidden)return;
+    const acc=getComputedStyle(document.documentElement).getPropertyValue("--accent").trim()||"#4B2BB5";
+    L.polyline(pts.map(x=>x.p),{color:acc,weight:4,opacity:.85,dashArray:"8 8"}).addTo(layer);
+    const seen={};pts.forEach((x,k)=>{const id=x.p.join();if(seen[id]){seen[id].n+=", "+(k+1);seen[id].m.setIcon(icon(seen[id].n,seen[id].home));return;}
+      const m=L.marker(x.p,{icon:icon(String(k+1),k===0),title:x.n}).bindTooltip(x.n,{direction:"top",offset:[0,-12]}).addTo(layer);seen[id]={m,n:String(k+1),home:k===0};});
+    map.fitBounds(L.latLngBounds(pts.map(x=>x.p)).pad(.2),{maxZoom:9});
+  }
+  const icon=(t,home)=>L.divIcon({className:"",html:`<div class="tpin${home?" home":""}">${t}</div>`,iconSize:[26,26],iconAnchor:[13,13]});
+  const _r=render;render=function(){_r();try{draw();}catch(e){}};
+  new ResizeObserver(()=>map.invalidateSize()).observe(document.getElementById("tmap"));
+  render();
+})();
+</script>
 </body>
 </html>

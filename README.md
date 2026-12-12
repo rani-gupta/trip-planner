@@ -28,3 +28,12 @@ The music button plays short clips of tracks from [Pixabay Music](https://pixaba
 | Madhya Pradesh | Forest dawn | [Indian Bansuri Flute Tarana Raga](https://pixabay.com/music/meditationspiritual-indian-bansuri-flute-tarana-raga-music-525950/) |
 | Goa | Beach groove | [Tropical House Music - Goa](https://pixabay.com/music/beats-tropical-house-music-ashutosh-goa-419379/) |
 | Kerala | Onam tune | [Kerala Onam Music](https://pixabay.com/music/india-kerala-onam-music-391845/) |
+
+## Photos and map (github.io version only)
+
+- Tapping a place opens photos fetched live from [Wikimedia Commons](https://commons.wikimedia.org/). Each caption names the photographer and licence of that photo.
+- The route map uses [Leaflet](https://leafletjs.com/) with map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. Lines are straight between stops, not the road route.
+
+## How this page is built
+
+The page is generated from the planner sources with `node build.js --site` (and `node build.js` for the single-file claude.ai artifact, which has no live photos or map).
