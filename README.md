@@ -42,3 +42,5 @@ The music button plays short clips of tracks from [Pixabay Music](https://pixaba
 - **Add to calendar** downloads an `.ics` file with one all-day event per day of the plan.
 - **Install and offline:** the page can be added to a phone's home screen. Music clips are saved after their first play, so tunes you have heard work offline.
 - **Live forecast:** the weather box also shows a 5-day forecast for the farthest stop, from [Open-Meteo](https://open-meteo.com/).
+
+- Finalised plans appear under "Upcoming trip" and, after the return date, under "Past trips" as a postcard to rate and write on (saved on that device only). Add ?demo=past to preview the postcard early.

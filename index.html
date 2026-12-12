@@ -3119,6 +3119,147 @@ header .tabs a[aria-current="page"]{color:#fff}
 }`;
     document.head.appendChild(look);
   }
+  /* ---------- my trips: a finalised plan counts down until it ends, then becomes a postcard to write on ---------- */
+  (function(){
+    const header=document.querySelector("header"),PICS=MEMORIES.match(/<svg[\s\S]*?<\/svg>/g);if(!header)return;
+    const KEY="tp-trips";
+    const load=()=>{try{const a=JSON.parse(store.get(KEY)||"[]");return Array.isArray(a)?a:[];}catch(e){return [];}};
+    const save=a=>store.set(KEY,JSON.stringify(a));
+    const esc=v=>String(v==null?"":v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+    const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    const date=v=>{const x=v.split("-").map(Number);return new Date(x[0],x[1]-1,x[2]);};
+    // ?demo=past looks two months ahead, to preview the postcard before a trip has really ended
+    const today=()=>{const d=new Date();d.setHours(0,0,0,0);if(/[?&]demo=past\b/.test(location.search))d.setDate(d.getDate()+60);return d;};
+    const W={
+      en:{up:"Upcoming trip",past:"Past trips",days:"days to go",day:"day to go",on:"You are on this trip",leave:"Leave",back:"Back",who:"Travellers",total:"Total",share:"Share plan",cal:"Add to calendar",change:"Change",remove:"Remove",sure:"Remove this trip from your list?",
+        write:"Write back to us",how:"How was the trip?",best:"The best part was…",keep:"Save postcard",kept:"Postcard saved",wa:"Send on WhatsApp",local:"Saved on this device only.",of:n=>n+" of you",faces:["Loved it","Good","Okay","Not great"]},
+      hi:{up:"आने वाली यात्रा",past:"पिछली यात्राएँ",days:"दिन बाकी",day:"दिन बाकी",on:"आप इस यात्रा पर हैं",leave:"रवानगी",back:"वापसी",who:"यात्री",total:"कुल खर्च",share:"प्लान भेजें",cal:"कैलेंडर में जोड़ें",change:"बदलें",remove:"हटाएँ",sure:"यह यात्रा सूची से हटाएँ?",
+        write:"हमें लिखिए",how:"यात्रा कैसी रही?",best:"सबसे अच्छी बात थी…",keep:"पोस्टकार्ड सहेजें",kept:"पोस्टकार्ड सहेजा गया",wa:"WhatsApp पर भेजें",local:"सिर्फ़ इसी फ़ोन या कंप्यूटर पर सहेजा जाता है।",of:n=>n+" लोग",faces:["बहुत पसंद आई","अच्छी","ठीक-ठाक","कुछ खास नहीं"]}
+    };
+    const FACES=["😍","😊","😐","😕"];
+    const PIC={Rajasthan:0,Gujarat:0,"Himachal Pradesh":1,Uttarakhand:1,"Jammu and Kashmir":1,Goa:3,Kerala:3};
+    const t=()=>W[lang()];
+    const show=(v,o)=>date(v).toLocaleDateString(lang()==="hi"?"hi-IN":"en-IN",o||{weekday:"short",day:"numeric",month:"short"}).replace(",","");
+    const full=v=>show(v,{day:"numeric",month:"long",year:"numeric"});
+    const rupees=v=>v||"";
+
+    const box=document.createElement("section");box.className="mytrips";box.id="mytrips";header.insertAdjacentElement("afterend",box);
+    let chosen=null; // which past trip is on the big postcard
+
+    function upcoming(x){
+      const w=t(),left=Math.round((date(x.from)-today())/864e5);
+      return '<article class="mt-up" data-key="'+esc(x.key)+'" style="--c:'+esc(x.color)+'"><div class="mt-count">'+(left>0?'<b>'+left+'</b><span>'+(left===1?w.day:w.days)+'</span>':'<em>'+w.on+'</em>')+'</div>'+
+        '<div class="mt-mid"><div class="mt-route">'+esc(name(x.home))+'<span></span>'+esc(name(x.dest))+'</div><h3>'+esc(name(x.name))+'</h3><div class="mt-facts">'+
+        [[w.leave,show(x.from)],[w.back,show(x.to)],[w.who,x.people],[w.total,rupees(x.total)]].map(y=>'<div><small>'+y[0]+'</small><b>'+esc(y[1])+'</b></div>').join("")+'</div></div>'+
+        '<div class="mt-acts"><button type="button" class="mt-btn go" data-do="share">'+w.share+'</button><button type="button" class="mt-btn" data-do="cal">'+w.cal+'</button><div><button type="button" class="mt-link" data-do="change">'+w.change+'</button><button type="button" class="mt-link" data-do="remove">'+w.remove+'</button></div></div></article>';
+    }
+    function postcard(x){
+      const w=t(),fb=x.fb||{};
+      return '<article class="mt-post" data-key="'+esc(x.key)+'"><div class="mt-pic">'+PICS[PIC[x.region]===undefined?2:PIC[x.region]].replace("<svg ",'<svg preserveAspectRatio="xMidYMid slice" aria-hidden="true" ')+
+        '<div><b>'+esc(name(x.name))+'</b><span>'+show(x.from,{day:"numeric",month:"short"})+" – "+full(x.to)+", "+w.of(x.people)+'</span></div></div>'+
+        '<div class="mt-write"><div class="mt-stamp" aria-hidden="true">'+esc(name(x.dest))+'<br>'+date(x.from).getFullYear()+'</div><h3>'+w.write+'</h3><p>'+w.how+'</p>'+
+        '<div class="mt-faces" role="radiogroup" aria-label="'+w.how+'">'+FACES.map((c,i)=>'<button type="button" role="radio" data-face="'+i+'" aria-checked="'+(fb.face===i)+'" aria-label="'+w.faces[i]+'" title="'+w.faces[i]+'">'+c+'</button>').join("")+'</div>'+
+        '<textarea rows="2" maxlength="400" aria-label="'+w.best+'" placeholder="'+w.best+'">'+esc(fb.note||"")+'</textarea>'+
+        '<div class="mt-row"><button type="button" class="mt-btn go" data-do="keep">'+w.keep+'</button><button type="button" class="mt-btn" data-do="wa">'+w.wa+'</button></div>'+
+        '<small>'+w.local+' <button type="button" class="mt-link" data-do="remove">'+w.remove+'</button></small></div></article>';
+    }
+    function drawTrips(){
+      const w=t(),now=today(),all=load();
+      const up=all.filter(x=>date(x.to)>=now).sort((a,b)=>a.from<b.from?-1:1),past=all.filter(x=>date(x.to)<now).sort((a,b)=>a.from<b.from?1:-1);
+      let h="";
+      if(up.length)h+="<h2>"+w.up+"</h2>"+up.map(upcoming).join("");
+      if(past.length){const big=past.find(x=>x.key===chosen)||past[0];chosen=big.key;
+        h+="<h2>"+w.past+"</h2>"+postcard(big);
+        const rest=past.filter(x=>x!==big);
+        if(rest.length)h+='<div class="mt-strip">'+rest.map(x=>'<button type="button" class="mt-mini" data-open-past="'+esc(x.key)+'" style="--c:'+esc(x.color)+'"><i></i><span><b>'+esc(name(x.name))+'</b>'+show(x.from,{month:"long",year:"numeric"})+(x.fb&&x.fb.face>=0?" "+FACES[x.fb.face]:"")+'</span></button>').join("")+'</div>';}
+      box.innerHTML=h;box.hidden=!h;
+    }
+
+    const words=x=>name(x.name)+": "+name(x.home)+" → "+name(x.dest)+", "+show(x.from)+" – "+show(x.to)+", "+t().of(x.people)+(x.total?", "+x.total:"")+". https://rani-gupta.github.io/trip-planner/";
+    function calendar(x){
+      const day=d=>iso(d).replace(/-/g,""),end=date(x.to);end.setDate(end.getDate()+1);
+      const NL=String.fromCharCode(13,10),ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Trip Planner//EN","BEGIN:VEVENT","UID:"+x.key+"@trip-planner","DTSTAMP:"+day(new Date())+"T000000Z","DTSTART;VALUE=DATE:"+day(date(x.from)),"DTEND;VALUE=DATE:"+day(end),"SUMMARY:"+x.name,"END:VEVENT","END:VCALENDAR"].join(NL);
+      const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));a.download="trip.ics";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);
+    }
+    const flash=(b,text)=>{const old=b.textContent;b.textContent=text;setTimeout(()=>{b.textContent=old;},1600);};
+
+    box.addEventListener("click",async e=>{
+      const b=e.target.closest("button");if(!b)return;
+      if(b.dataset.openPast){chosen=b.dataset.openPast;drawTrips();return;}
+      const card=b.closest("[data-key]");if(!card)return;
+      const all=load(),x=all.find(y=>y.key===card.dataset.key);if(!x)return;
+      if(b.dataset.face!==undefined){x.fb=Object.assign({},x.fb,{face:+b.dataset.face});save(all);card.querySelectorAll("[data-face]").forEach(y=>y.setAttribute("aria-checked",String(y===b)));return;}
+      const note=card.querySelector("textarea"),keep=()=>{x.fb=Object.assign({},x.fb,{note:note.value.trim()});save(all);};
+      const go=b.dataset.do;
+      if(go==="keep"){keep();flash(b,t().kept);}
+      else if(go==="wa"){keep();const face=x.fb.face>=0?" "+FACES[x.fb.face]:"";window.open("https://wa.me/?text="+encodeURIComponent(name(x.name)+face+(x.fb.note?" — "+x.fb.note:"")),"_blank","noopener");}
+      else if(go==="share"){const text=words(x);try{if(navigator.share){await navigator.share({title:"Trip Planner",text});return;}}catch(err){if(err&&err.name==="AbortError")return;}
+        try{await navigator.clipboard.writeText(text);flash(b,lang()==="hi"?"कॉपी हो गया":"Copied");}catch(err){window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank","noopener");}}
+      else if(go==="cal")calendar(x);
+      else if(go==="change"){Object.assign(state,x.pick);render();const d=document.getElementById("tiles");if(d)d.scrollIntoView({behavior:"smooth",block:"start"});}
+      else if(go==="remove"){if(confirm(t().sure)){save(all.filter(y=>y!==x));drawTrips();}}
+    });
+    // typing is kept even if she never presses the save button
+    box.addEventListener("change",e=>{if(e.target.tagName!=="TEXTAREA")return;const card=e.target.closest("[data-key]"),all=load(),x=card&&all.find(y=>y.key===card.dataset.key);if(x){x.fb=Object.assign({},x.fb,{note:e.target.value.trim()});save(all);}});
+
+    // runs after the finalise ticket has been built, so a plan that does not fit is never saved
+    window.addEventListener("click",e=>{
+      if(!e.target.closest||!e.target.closest("#finBtn"))return;
+      const cards=document.querySelectorAll(".fo .fcard.tkt"),n=document.querySelectorAll("#days .day").length;if(!cards.length||!n)return;
+      const en=el=>{if(!el)return "";const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let k,v="";while(k=w.nextNode())v+=ORIG.get(k)||k.nodeValue;return v.replace(/\s+/g," ").trim();};
+      const stops=[...document.querySelectorAll("#route .stops span")].map(en),home=stops[0]||state.src,dest=stops.find(v=>v!==home)||home;
+      const trip=T(),region=trip.region,st=STATES.find(v=>v[0]===region);
+      const pickNow={trip:state.trip,month:state.month,start:state.start,end:state.end,endSet:state.endSet,people:state.people,group:state.group,mode:state.mode,tent:state.tent};
+      const x={key:trip.id+"-"+Date.now(),id:trip.id,name:trip.name,region,color:st?st[1]:"#8E1248",home,dest,people:state.people,pick:pickNow,
+        from:iso(new Date(yr(state.month),state.month,state.start)),to:iso(new Date(yr(state.month),state.month,state.start+n-1)),total:""};
+      // wait for the cost to stop counting before noting it
+      setTimeout(()=>{x.total=(document.querySelector("#costBox .cost")||{}).textContent||"";
+        const rest=load().filter(y=>!(y.id===x.id&&date(y.to)>=today()));rest.push(x);save(rest);drawTrips();},800);
+    });
+    document.getElementById("langBtn").addEventListener("click",()=>setTimeout(drawTrips,50));
+
+    const css=document.createElement("style");css.textContent=`
+.mytrips{width:calc(100% - 40px);max-width:1140px;margin:18px auto;color:#6E1239}
+.mytrips[hidden]{display:none}
+.mytrips h2{font:400 26px/1.2 var(--display);margin:18px 0 12px}
+.mytrips h3{font:400 21px/1.25 var(--display);margin:0}
+.mt-up,.mt-post,.mt-mini{background:#FFFAF6;border-radius:24px;box-shadow:0 24px 50px -34px #6E1239;overflow:hidden}
+.mt-up{display:grid;grid-template-columns:200px minmax(0,1fr) 220px;margin-bottom:14px}
+.mt-count{background:var(--c);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px;line-height:1.15}
+.mt-count b{font:400 76px/1 var(--display)}.mt-count em{font:400 22px var(--display)}
+.mt-mid{padding:22px 28px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.mt-route{display:flex;align-items:center;gap:12px;font:400 28px/1.2 var(--display)}.mt-route span{flex:1;min-width:20px;border-top:3px dashed #F3C3C9}
+.mt-facts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.mt-facts small{display:block;color:#7A5566}.mt-facts b{font-size:17px}
+.mt-acts{border-left:3px dashed #F3C3C9;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:18px 22px;text-align:center}
+.mt-btn{min-height:42px;padding:8px 16px;border-radius:14px;border:1.5px solid #F3C3C9;background:#FFFAF6;color:#6E1239;font:600 15px var(--body);cursor:pointer}
+.mt-btn.go{background:#C62A6B;border-color:#C62A6B;color:#fff}
+.mt-link{border:0;background:none;box-shadow:none;color:#7A5566;font:600 14px var(--body);text-decoration:underline;padding:4px 8px;cursor:pointer}
+.mt-post{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.mt-pic{position:relative;min-height:320px}.mt-pic svg{position:absolute;inset:0;width:100%;height:100%}
+.mt-pic div{position:absolute;left:14px;right:14px;top:14px;background:rgba(255,250,246,.93);border-radius:16px;padding:8px 14px}
+.mt-pic b{display:block;font:400 24px/1.25 var(--display)}.mt-pic span{font-size:14px;font-weight:600}
+.mt-write{padding:22px 28px;border-left:2px dashed #F3C3C9;display:flex;flex-direction:column;gap:12px;position:relative}
+.mt-write p{margin:0;color:#7A5566}
+.mt-stamp{position:absolute;right:22px;top:20px;width:88px;min-height:92px;padding:6px;border:3px dotted #C62A6B;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font:400 14px/1.4 var(--display);color:#C62A6B}
+.mt-faces{display:flex;gap:6px}.mt-faces button{font-size:30px;line-height:1;padding:6px;border:2px solid transparent;border-radius:14px;background:none;cursor:pointer}
+.mt-faces button[aria-checked="true"]{background:#F3C3C9;border-color:#C62A6B}
+.mt-write textarea{width:100%;resize:vertical;border:0;background:repeating-linear-gradient(transparent 0 31px,#F3C3C9 31px 32px);background-attachment:local;font:400 18px/32px var(--body);color:#6E1239;padding:0 2px}
+.mt-row{display:flex;flex-wrap:wrap;gap:10px}
+.mt-strip{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px}
+.mt-mini{display:flex;align-items:center;gap:14px;border:0;border-radius:16px;padding:12px 18px;text-align:left;color:#7A5566;font:400 14px var(--body);cursor:pointer}
+.mt-mini i{width:44px;height:44px;border-radius:10px;background:var(--c);flex:none}.mt-mini b{display:block;color:#6E1239;font:400 18px var(--display)}
+.mytrips button:focus-visible,.mytrips textarea:focus-visible{outline:3px solid #C62A6B;outline-offset:2px}
+@media(max-width:860px){
+  .mt-up,.mt-post{grid-template-columns:minmax(0,1fr)}
+  .mt-count{flex-direction:row;gap:10px;align-items:baseline}.mt-count b{font-size:44px}
+  .mt-facts{grid-template-columns:repeat(2,1fr)}.mt-route{font-size:22px}
+  .mt-acts{border-left:0;border-top:3px dashed #F3C3C9}
+  .mt-pic{min-height:210px}.mt-write{border-left:0;border-top:2px dashed #F3C3C9;padding:18px}
+  .mt-stamp{display:none}
+}`;
+    document.head.appendChild(css);
+    drawTrips();
+  })();
   open(); // on every open or reload; Skip closes it
 })();
 
