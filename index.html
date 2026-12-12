@@ -3069,6 +3069,28 @@ html body h1{background-image:linear-gradient(90deg,#8E1248,#D6246E 55%,#8E1248)
   if(brand){brand.setAttribute("role","button");brand.tabIndex=0;brand.title="Show the welcome screen";brand.onclick=open;brand.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}};}
   if(!store.get("tp-welcomed")||/[?&]welcome\b/.test(location.search))open();
 })();
+
+/* ---------- github.io extras, part 9: hide or show the state and city lists ---------- */
+(function(){
+  const css=document.createElement("style");css.textContent=`
+.ctl-label.fold{cursor:pointer}
+.foldbtn{width:30px;height:30px;flex:none;margin-left:8px;display:inline-grid;place-items:center;vertical-align:middle;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--accent);cursor:pointer;padding:0}
+.foldbtn svg{width:16px;height:16px;transition:transform .25s}
+.foldbtn[aria-expanded="false"] svg{transform:rotate(180deg)}
+.foldbtn:focus-visible{outline:3px solid #7c5cff;outline-offset:2px}
+.folded{display:none!important}`;document.head.appendChild(css);
+  [["states","Show or hide the states"],["tiles","Show or hide the cities"]].forEach(([id,label])=>{
+    const list=document.getElementById(id),head=list&&list.previousElementSibling;if(!head||!head.classList.contains("ctl-label"))return;
+    const b=document.createElement("button");b.type="button";b.className="foldbtn";b.setAttribute("aria-controls",id);b.setAttribute("aria-label",label);b.title=label;
+    b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    head.appendChild(b);head.classList.add("fold");
+    const key="tp-fold-"+id;
+    const set=open=>{list.classList.toggle("folded",!open);b.setAttribute("aria-expanded",String(open));try{localStorage.setItem(key,open?"0":"1");}catch(e){}};
+    head.addEventListener("click",()=>set(list.classList.contains("folded")));
+    let shut=false;try{shut=localStorage.getItem(key)==="1";}catch(e){}
+    set(!shut);
+  });
+})();
 </script>
 </body>
 </html>
