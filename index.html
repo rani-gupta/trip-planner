@@ -2835,6 +2835,73 @@ window.__TUNES={
   [add,places].forEach(d=>Object.keys(d).forEach(k=>{if(!HI[k])HI[k]=d[k];}));
   try{localize();}catch(e){}
 })();
+
+/* ---------- github.io extras, part 6: train ticket design for "Finalize this plan" ---------- */
+(function(){
+  const btn=document.getElementById("finBtn");if(!btn)return;
+  const note=btn.parentElement.querySelector(".fnote");if(note)note.remove();
+  btn.classList.add("tfin");
+  // sit directly under the total cost (the cost box is redrawn on every change)
+  const place=()=>{const sub=document.querySelector("#costBox .cost-sub");if(sub)sub.insertAdjacentElement("afterend",btn);};
+  const _r=render;render=function(){const box=document.querySelector(".finbox");if(box)box.prepend(btn);_r();place();try{localize(btn);}catch(e){}};
+  place();
+
+  const css=document.createElement("style");css.textContent=`
+.fin.tfin{margin:12px 0 10px;background:#FFC233;color:#2A1A6E;border-radius:12px;box-shadow:none;padding:15px 22px;-webkit-mask:radial-gradient(circle 9px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 9px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 9px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 9px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat}
+.fin.tfin:hover{box-shadow:none;background:#FFD05C;transform:translateY(-1px)}
+.fin.tfin:focus-visible{outline:3px solid #2A1A6E;outline-offset:-6px}
+.fin.tfin .fi,.fin.tfin .fsh{display:none}
+.fcard.tkt{background:none;box-shadow:none;padding:0;border-radius:0;overflow:auto;max-height:92vh;width:min(380px,100%);text-align:left;color:#2A1A6E}
+.fcard.tkt::before{display:none}
+.tkt .tt,.tkt .stub{background:#FFF9F0;padding:20px 22px 16px}
+.tkt .tt{border-radius:18px 18px 0 0}.tkt .stub{border-radius:0 0 18px 18px;padding-top:8px}
+.tkt .bar{display:flex;justify-content:space-between;gap:10px;font-weight:800;color:#D6246E}
+.fcard.tkt h3{-webkit-text-fill-color:#2A1A6E;margin:12px 0 2px;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-size:27px;background:none;color:#2A1A6E;-webkit-background-clip:border-box;background-clip:border-box}
+.tkt .rail{height:9px;border-top:3px solid #2A1A6E;border-bottom:3px solid #2A1A6E;background:repeating-linear-gradient(90deg,#2A1A6E 0 3px,transparent 3px 10px);min-width:30px}
+.tkt .tn{margin:0;color:#2A1A6E;font-weight:600}
+.tkt .f{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.tkt .f small{display:block;color:#6b6590;font-size:13px}.tkt .f b{font-size:17px}
+.tkt .perf{height:22px;position:relative;background:radial-gradient(circle 11px at 0 50%,#0000 98%,#FFF9F0 100%) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% 50%,#0000 98%,#FFF9F0 100%) right/51% 100% no-repeat}
+.tkt .perf::after{content:"";position:absolute;left:18px;right:18px;top:10px;border-top:2px dashed #c9c2ea}
+.tkt .total{font-family:var(--display);font-size:34px;color:#D6246E;line-height:1.2}
+.tkt .each{color:#6b6590;font-size:14px}
+.tkt .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.tkt .acts button{font:800 14px var(--body);border:2px solid #2A1A6E;background:transparent;color:#2A1A6E;border-radius:10px;padding:10px 6px;cursor:pointer}
+.tkt .acts .p{background:#2A1A6E;color:#fff}
+.tkt .fkeep{display:block;width:100%;margin:10px 0 0;padding:4px;background:none;border:0;box-shadow:none;color:#6b6590;font:600 14px var(--body);text-decoration:underline;cursor:pointer}
+.xtoast{z-index:10100}body:has(.fo) .xtoast{bottom:14px}`;document.head.appendChild(css);
+
+  // English original of an element's text, so the ticket can be translated like the rest of the page
+  const en=el=>{if(!el)return "";const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n,s="";while(n=w.nextNode())s+=ORIG.get(n)||n.nodeValue;return s.replace(/\s+/g," ").trim();};
+  // runs after the planner's own handler has opened its card (with confetti, Escape and backdrop close)
+  window.addEventListener("click",e=>{
+    if(!e.target.closest||!e.target.closest("#finBtn"))return;
+    const all=document.querySelectorAll(".fo"),o=all[all.length-1],card=o&&o.querySelector(".fcard");
+    if(!card||card.classList.contains("nofit")||card.classList.contains("tkt"))return;
+    const n=document.querySelectorAll("#days .day").length;if(!n)return;
+    const from=new Date(yr(state.month),state.month,state.start),to=new Date(yr(state.month),state.month,state.start+n-1);
+    const day=d=>d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"}).replace(",","");
+    const today=new Date();today.setHours(0,0,0,0);const left=Math.round((from-today)/864e5);
+    const stops=[...document.querySelectorAll("#route .stops span")].map(en),home=stops[0]||state.src,dest=stops.find(s=>s!==home)||home;
+    const by={train:"Train",car:"Car",flight:"Flight"}[state.mode]||state.mode;
+    const sub=en(document.querySelector("#costBox .cost-sub")),each=(sub.match(/about .*$/)||[""])[0];
+    card.classList.add("tkt");
+    card.innerHTML='<div class="tt"><div class="bar"><span>Plan finalized</span>'+(left>0?'<span>'+left+' days to go</span>':'')+'</div>'+
+      '<h3><span>'+home+'</span><span class="rail"></span><span>'+dest+'</span></h3><p class="tn">'+en(document.querySelector("#hero h2"))+'</p>'+
+      '<div class="f"><div><small>Leave</small><b>'+day(from)+'</b></div><div><small>Back</small><b>'+day(to)+'</b></div><div><small>Travellers</small><b>'+state.people+'</b></div><div><small>By</small><b>'+by+'</b></div></div></div>'+
+      '<div class="perf"></div><div class="stub"><div class="total">'+en(document.querySelector("#costBox .cost"))+'</div><div class="each">'+each+'</div>'+
+      '<div class="acts"><button type="button" class="p" data-go="shareBtn">Share plan</button><button type="button" data-go="icsBtn">Add to calendar</button></div>'+
+      '<button type="button" class="fkeep">Keep planning</button></div>';
+    card.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{const t=document.getElementById(b.dataset.go);if(t)t.click();});
+    try{localize(o);}catch(e){}
+    card.querySelector(".fkeep").focus();
+    // the cost box counts up for a moment after a change: copy the settled figure
+    setTimeout(()=>{const c=document.querySelector("#costBox .cost"),t=card.querySelector(".total");if(c&&t)t.textContent=c.textContent;},750);
+  });
+  const hi={"Plan finalized":"प्लान पक्का हुआ","Leave":"रवानगी","Back":"वापसी","Travellers":"यात्री","By":"साधन","Train":"ट्रेन","Car":"कार","Flight":"फ़्लाइट","Keep planning":"प्लान बदलते रहें"};
+  Object.keys(hi).forEach(k=>{if(!HI[k])HI[k]=hi[k];});
+  Object.assign(HIT,{"# days to go":"# दिन बाकी"});
+  try{localize();}catch(e){}
+})();
 </script>
 </body>
 </html>
